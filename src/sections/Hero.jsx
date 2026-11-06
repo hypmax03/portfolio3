@@ -62,6 +62,7 @@ export default function Hero({ isDark }) {
 
   return (
     <section
+      id="home"
       className={`relative min-h-[100dvh] w-full flex flex-col justify-between selection:bg-white/20 selection:text-white z-10 transition-colors duration-500 ${
         isDark ? 'bg-black text-[#F4F4F6]' : 'bg-[#F8FAFC] text-slate-900'
       }`}

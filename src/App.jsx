@@ -4,6 +4,7 @@ import Hero from './sections/Hero'
 import AboutMe from './sections/AboutMe'
 import WhatIDo from './sections/WhatIDo'
 import Projects from './sections/Projects'
+import ProjectsPage from './sections/ProjectsPage'
 import PlayGround from './sections/PlayGround'
 import Footer from './sections/Footer'
 import EyeBlinkTransition from './components/EyeBlinkTransition'
@@ -17,13 +18,16 @@ export default function App() {
   const [blinkPhase, setBlinkPhase] = useState('idle') // 'idle' | 'closing' | 'closed' | 'opening'
   const isBlinkingRef = useRef(false)
 
-  // Route state: '/' (Main page), or '/playground' (Dedicated Playground page)
+  // Route state: '/' (Main page), '/projects' (Dedicated Projects showcase), or '/playground' (Dedicated Playground page)
   const [currentPath, setCurrentPath] = useState(() => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname
       const h = window.location.hash
       if (p === '/playground' || h === '#/playground' || h === '#playground') {
         return '/playground'
+      }
+      if (p === '/projects' || h === '#/projects' || h === '#projects') {
+        return '/projects'
       }
     }
     return '/'
@@ -44,7 +48,10 @@ export default function App() {
     const handlePopState = () => {
       const p = window.location.pathname
       const h = window.location.hash
-      if (p === '/about' || h === '#/about' || h === '#about') {
+      if (p === '/projects' || h === '#/projects' || h === '#projects') {
+        setCurrentPath('/projects')
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      } else if (p === '/about' || h === '#/about' || h === '#about') {
         setCurrentPath('/')
         setTimeout(() => {
           const el = document.getElementById('about')
@@ -54,7 +61,7 @@ export default function App() {
         setCurrentPath('/playground')
       } else {
         setCurrentPath('/')
-        if (h && h !== '#/' && h !== '#playground') {
+        if (h && h !== '#/' && h !== '#playground' && h !== '#projects') {
           if (h === '#contact') {
             setIsContactOpen(true)
             return
@@ -94,8 +101,14 @@ export default function App() {
     setTimeout(() => {
       setBlinkPhase('closed')
 
-      // Case A: About Me section anchor (on main landing page)
-      if (dest === '/about' || dest === '#about' || dest === '/#about') {
+      // Case 1: Dedicated Projects showcase page
+      if (dest === '/projects' || dest === '#projects' || dest === 'projects') {
+        setCurrentPath('/projects')
+        window.history.pushState(null, '', '/projects')
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+      // Case 2: About Me section anchor (on main landing page)
+      else if (dest === '/about' || dest === '#about' || dest === '/#about') {
         if (currentPath !== '/') {
           setCurrentPath('/')
           window.history.pushState(null, '', '/#about')
@@ -109,31 +122,57 @@ export default function App() {
           window.history.pushState(null, '', '#about')
         }
       }
-      // Case B: Redirect to dedicated Playground page
+      // Case 3: What I Do section anchor (on main landing page)
+      else if (dest === '/#what-i-do' || dest === '#what-i-do' || dest === 'what-i-do') {
+        if (currentPath !== '/') {
+          setCurrentPath('/')
+          window.history.pushState(null, '', '/#what-i-do')
+          setTimeout(() => {
+            const el = document.getElementById('what-i-do')
+            if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
+          }, 35)
+        } else {
+          const el = document.getElementById('what-i-do')
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          window.history.pushState(null, '', '#what-i-do')
+        }
+      }
+      // Case 4: Redirect to dedicated Playground page
       else if (dest === '/playground' || dest === '#playground') {
         setCurrentPath('/playground')
         window.history.pushState(null, '', '/playground')
         window.scrollTo({ top: 0, behavior: 'instant' })
       }
-      // Case C: Redirect to Main Home page
-      else if (dest === '/' || dest === '#home') {
+      // Case 5: Redirect to Main Home page
+      else if (dest === '/' || dest === '#home' || dest === 'home') {
         setCurrentPath('/')
         window.history.pushState(null, '', '/')
         window.scrollTo({ top: 0, behavior: 'instant' })
       }
-      // Case D: In-page anchor link (e.g. #projects)
+      // Case 6: Generic in-page anchor link
       else if (dest.startsWith('#')) {
         const targetId = dest.replace('#', '')
-        if (currentPath !== '/') {
+        if (targetId === 'home') {
+          if (currentPath !== '/') {
+            setCurrentPath('/')
+            window.history.pushState(null, '', '/')
+            setTimeout(() => {
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }, 35)
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+            window.history.pushState(null, '', '#home')
+          }
+        } else if (currentPath !== '/') {
           setCurrentPath('/')
           window.history.pushState(null, '', dest)
           // Allow home DOM elements to mount before scrolling
           setTimeout(() => {
-            const el = document.getElementById(targetId) || (targetId === 'projects' ? document.getElementById('what-i-do') : null)
-            if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
-          }, 25)
+            const el = document.getElementById(targetId)
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }, 35)
         } else {
-          const el = document.getElementById(targetId) || (targetId === 'projects' ? document.getElementById('what-i-do') : null)
+          const el = document.getElementById(targetId)
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
           window.history.pushState(null, '', dest)
         }
@@ -184,14 +223,16 @@ export default function App() {
         onOpenContact={() => setIsContactOpen(true)}
       />
 
-      {/* Conditional Rendering: Main Page (with AboutMe above Footer) vs Dedicated Playground Page */}
+      {/* Conditional Rendering: Main Page vs Dedicated Projects Showcase vs Dedicated Playground */}
       {currentPath === '/playground' ? (
         <PlayGround isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
+      ) : currentPath === '/projects' ? (
+        <ProjectsPage isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
       ) : (
         <>
           <Hero isDark={isDark} />
           <WhatIDo isDark={isDark} />
-          <Projects isDark={isDark} />
+          <Projects isDark={isDark} onNavigate={handleNavigate} />
           <AboutMe isDark={isDark} />
           <Footer isDark={isDark} onOpenContact={() => setIsContactOpen(true)} />
         </>
