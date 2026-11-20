@@ -230,7 +230,7 @@ export default function App() {
         <ProjectsPage isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
       ) : (
         <>
-          <Hero isDark={isDark} />
+          <Hero isDark={isDark} onOpenContact={() => setIsContactOpen(true)} onNavigate={handleNavigate} />
           <WhatIDo isDark={isDark} />
           <Projects isDark={isDark} onNavigate={handleNavigate} />
           <AboutMe isDark={isDark} />

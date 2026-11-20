@@ -21,7 +21,7 @@ const InstagramIcon = ({ className = 'w-3.5 h-3.5' }) => (
   </svg>
 )
 
-export default function Hero({ isDark }) {
+export default function Hero({ isDark, onOpenContact, onNavigate }) {
   const [nameRevealed, setNameRevealed] = useState(false)
   const shouldReduceMotion = useReducedMotion()
   const { scrollY } = useScroll()
@@ -115,10 +115,226 @@ export default function Hero({ isDark }) {
 
       </div>
 
-      {/* 4. Large Oversized "MANU ANAND" Typography as Main Visual (Interactive Bouncing Letters on Hover) */}
+      {/* 4A. Mobile-Optimized Hero Flow (< md phones & small screens) */}
+      <div className="md:hidden relative z-20 flex-1 flex flex-col justify-between px-5 pt-4 pb-8 max-w-lg mx-auto w-full">
+        {/* Main Identity & Statement Block */}
+        <div className="space-y-4 pt-1">
+          {/* Eyebrow Tag */}
+          <div className="inline-flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+            <span
+              className={`text-[10px] xs:text-[11px] font-mono uppercase tracking-widest ${
+                isDark ? 'text-neutral-400' : 'text-slate-500'
+              }`}
+            >
+              [ 01 / FULL-STACK ENGINEER ]
+            </span>
+          </div>
+
+          {/* Large Editorial Name: MANU ANAND with touch-bounce physics */}
+          <div className="pt-0.5">
+            <h1 className="flex flex-col font-serif dm-serif-display text-[clamp(2.9rem,13.5vw,4.5rem)] leading-[0.92] tracking-tight uppercase select-none">
+              <span className="flex items-center">
+                {firstWord.map((char, index) => (
+                  <motion.span
+                    key={`m-manu-${index}`}
+                    whileTap={shouldReduceMotion ? {} : { y: -12, scale: 1.15 }}
+                    className={`bouncing-letter inline-block cursor-pointer transition-colors ${
+                      isDark ? 'text-[#F4F4F6]' : 'text-slate-900'
+                    }`}
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </span>
+              <span className="flex items-center">
+                {secondWord.map((char, index) => (
+                  <motion.span
+                    key={`m-anand-${index}`}
+                    whileTap={shouldReduceMotion ? {} : { y: -12, scale: 1.15 }}
+                    className={`bouncing-letter inline-block cursor-pointer transition-colors ${
+                      isDark ? 'text-neutral-400' : 'text-slate-500'
+                    }`}
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </span>
+            </h1>
+          </div>
+
+          {/* Dynamic "Developer who [word]" Statement */}
+          <div className="pt-0.5">
+            <div
+              className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xl xs:text-2xl font-extrabold uppercase tracking-tight leading-tight ${
+                isDark ? 'text-[#F4F4F6]' : 'text-slate-900'
+              }`}
+            >
+              <span>Developer who</span>
+              <div
+                onClick={() => setCurrentWordIndex((prev) => (prev + 1) % rotatingWords.length)}
+                title="Tap to cycle"
+                className="relative inline-flex h-[1.3em] overflow-hidden items-center align-middle min-w-[115px] xs:min-w-[135px] cursor-pointer"
+                style={{
+                  maskImage: 'linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)',
+                }}
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={rotatingWords[currentWordIndex]}
+                    initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { y: '100%', opacity: 0, filter: 'blur(6px)' }}
+                    animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { y: '-100%', opacity: 0, filter: 'blur(6px)' }}
+                    transition={{
+                      y: { type: 'spring', stiffness: 280, damping: 24, mass: 0.8 },
+                      opacity: { duration: 0.3 },
+                      filter: { duration: 0.25 },
+                    }}
+                    className={`inline-block dm-serif-display lowercase italic tracking-normal text-xl xs:text-2xl select-none ${
+                      isDark
+                        ? 'text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.85)] underline decoration-white/40 underline-offset-6'
+                        : 'text-slate-900 drop-shadow-[0_0_15px_rgba(255,255,255,0.95)] underline decoration-slate-400/60 underline-offset-6'
+                    }`}
+                  >
+                    {rotatingWords[currentWordIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+
+          {/* Clean Editorial Summary Bio */}
+          <p
+            className={`text-xs xs:text-sm font-light leading-relaxed ${
+              isDark ? 'text-neutral-300' : 'text-slate-600'
+            }`}
+          >
+            Turning ideas into refined, scalable digital architecture with high performance, resilient MERN stacks, and pixel-perfect interactive design.
+          </p>
+
+          {/* Primary & Secondary Action CTAs */}
+          <div className="flex items-center gap-2.5 pt-1.5">
+            <a
+              href="#projects"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault()
+                  onNavigate('/projects')
+                }
+              }}
+              className={`inline-flex items-center justify-center gap-2 px-4.5 xs:px-5 py-2.5 rounded-full text-xs font-semibold active:scale-95 transition-all shadow-md group ${
+                isDark
+                  ? 'bg-white text-black hover:bg-neutral-100 shadow-[0_0_20px_rgba(255,255,255,0.4)]'
+                  : 'bg-slate-900 text-white hover:bg-slate-800 shadow-[0_6px_20px_rgba(15,23,42,0.2)]'
+              }`}
+            >
+              <span>View Projects</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+            </a>
+
+            <a
+              href="#contact"
+              onClick={(e) => {
+                if (onOpenContact) {
+                  e.preventDefault()
+                  onOpenContact()
+                }
+              }}
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium active:scale-95 transition-all border ${
+                isDark
+                  ? 'border-neutral-700 bg-neutral-900/80 text-neutral-200 hover:bg-white hover:text-black hover:border-white shadow-xs'
+                  : 'border-slate-300 bg-white/90 text-slate-800 hover:bg-slate-100 shadow-xs'
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Let's Talk</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Mobile Capabilities & Social Strip */}
+        <div className="pt-5 border-t border-white/10 dark:border-white/10 border-slate-200/80 mt-6 space-y-3.5">
+          <div className="flex flex-wrap gap-1.5">
+            {features.map((feat) => (
+              <span
+                key={feat}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider border ${
+                  isDark
+                    ? 'border-white/10 bg-white/[0.03] text-neutral-300'
+                    : 'border-slate-200 bg-slate-100 text-slate-700'
+                }`}
+              >
+                {feat}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-2">
+              <a
+                href="https://github.com/hypmax03"
+                target="_blank"
+                rel="noreferrer"
+                className={`p-2 rounded-full border transition-transform active:scale-95 ${
+                  isDark
+                    ? 'border-white/10 bg-neutral-900/60 text-neutral-400 hover:text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:text-slate-950'
+                }`}
+                aria-label="GitHub"
+              >
+                <GithubIcon className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noreferrer"
+                className={`p-2 rounded-full border transition-transform active:scale-95 ${
+                  isDark
+                    ? 'border-white/10 bg-neutral-900/60 text-neutral-400 hover:text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:text-slate-950'
+                }`}
+                aria-label="LinkedIn"
+              >
+                <LinkedinIcon className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://instagram.com/manu_x03"
+                target="_blank"
+                rel="noreferrer"
+                className={`p-2 rounded-full border transition-transform active:scale-95 ${
+                  isDark
+                    ? 'border-white/10 bg-neutral-900/60 text-neutral-400 hover:text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:text-slate-950'
+                }`}
+                aria-label="Instagram"
+              >
+                <InstagramIcon className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="mailto:manuanandam@gmail.com"
+                className={`p-2 rounded-full border transition-transform active:scale-95 ${
+                  isDark
+                    ? 'border-white/10 bg-neutral-900/60 text-neutral-400 hover:text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:text-slate-950'
+                }`}
+                aria-label="Email"
+              >
+                <Mail className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <span className={`text-[11px] font-mono ${isDark ? 'text-neutral-500' : 'text-slate-400'}`}>
+              Kerala, India
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 4B. Desktop Oversized "MANU ANAND" Typography (Hidden on mobile < md, active on md+) */}
       <motion.div
         style={{ y: nameParallaxY, opacity: nameOpacity }}
-        className="absolute inset-x-0 top-14 sm:top-18 md:top-20 lg:top-24 flex justify-center items-center gap-1.5 xs:gap-3.5 sm:gap-8 md:gap-12 select-none z-20 pointer-events-none px-2 sm:px-4"
+        className="hidden md:flex absolute inset-x-0 md:top-20 lg:top-24 justify-center items-center gap-8 md:gap-12 select-none z-20 pointer-events-none px-4"
       >
         {/* MANU Mask Reveal Container */}
         <div className={`pt-8 sm:pt-16 pb-2 sm:pb-3 -mt-8 sm:-mt-16 transition-[overflow] duration-200 ${nameRevealed ? 'overflow-visible' : 'overflow-hidden'}`}>
@@ -130,7 +346,7 @@ export default function Hero({ isDark }) {
               ease: [0.16, 1, 0.3, 1],
               delay: 0.15,
             }}
-            className={`flex items-center dm-serif-display font-serif text-[clamp(1.9rem,10.2vw,12rem)] leading-none tracking-tight uppercase whitespace-nowrap transition-colors duration-300 ${
+            className={`flex items-center dm-serif-display font-serif text-[clamp(2.1rem,10.5vw,12rem)] leading-none tracking-tight uppercase whitespace-nowrap transition-colors duration-300 ${
               isDark
                 ? 'text-[#F4F4F6]/95 drop-shadow-[0_15px_45px_rgba(0,0,0,0.95)]'
                 : 'text-slate-900 drop-shadow-[0_12px_30px_rgba(255,255,255,0.95)]'
@@ -177,7 +393,7 @@ export default function Hero({ isDark }) {
               ease: [0.16, 1, 0.3, 1],
               delay: 0.28,
             }}
-            className={`flex items-center dm-serif-display font-serif text-[clamp(1.9rem,10.2vw,12rem)] leading-none tracking-tight uppercase whitespace-nowrap transition-colors duration-300 ${
+            className={`flex items-center dm-serif-display font-serif text-[clamp(2.1rem,10.5vw,12rem)] leading-none tracking-tight uppercase whitespace-nowrap transition-colors duration-300 ${
               isDark
                 ? 'text-[#F4F4F6]/95 drop-shadow-[0_15px_45px_rgba(0,0,0,0.95)]'
                 : 'text-slate-900 drop-shadow-[0_12px_30px_rgba(255,255,255,0.95)]'
@@ -215,12 +431,12 @@ export default function Hero({ isDark }) {
         </div>
       </motion.div>
 
-      {/* 4. Main Hero Canvas (Left Content, Foreground Photo, Right Features) */}
-      <div className="relative max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10 flex-1 flex flex-col justify-end pb-24 sm:pb-28 md:pb-32 pt-6 sm:pt-10 pointer-events-none">
-        {/* Cutout Photo of Manu Standing in Foreground with Smooth Entrance & Parallax */}
+      {/* 4C. Desktop Main Hero Canvas (Left Content, Foreground Photo, Right Features) */}
+      <div className="hidden md:flex relative max-w-7xl mx-auto w-full px-8 lg:px-10 flex-1 flex-col justify-end pb-24 sm:pb-28 md:pb-32 pt-10 pointer-events-none">
+        {/* Cutout Photo of Manu Standing in Foreground (Hidden on small screens, shown only on md+) */}
         <motion.div
           style={{ y: imageParallaxY }}
-          className="absolute left-1/2 top-0 sm:top-auto sm:bottom-0 -translate-x-1/2 z-25 pointer-events-none flex justify-center items-start sm:items-end w-full max-w-4xl h-[48vh] xs:h-[54vh] sm:h-[68vh] md:h-[76vh] lg:h-[84vh] min-h-0 sm:min-h-[460px] lg:min-h-[560px] max-h-[920px]"
+          className="hidden md:flex absolute left-1/2 bottom-0 -translate-x-1/2 z-25 pointer-events-none justify-center items-end w-full max-w-4xl h-[68vh] md:h-[76vh] lg:h-[84vh] min-h-[460px] lg:min-h-[560px] max-h-[920px]"
         >
           <motion.img
             src={Heroimg}
@@ -233,7 +449,7 @@ export default function Hero({ isDark }) {
               maskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
               WebkitMaskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
             }}
-            className={`h-full w-auto object-contain object-top sm:object-bottom scale-100 -translate-y-8 sm:translate-y-0 sm:scale-105 sm:-translate-y-16 lg:scale-115 transform origin-top sm:origin-bottom contrast-[1.04] opacity-85 sm:opacity-95 lg:opacity-100 transition-opacity duration-300 ${
+            className={`h-full w-auto object-contain object-bottom scale-100 sm:scale-105 sm:-translate-y-16 lg:scale-115 transform origin-bottom contrast-[1.04] opacity-95 lg:opacity-100 transition-opacity duration-300 ${
               isDark
                 ? 'drop-shadow-[0_25px_60px_rgba(0,0,0,0.95)]'
                 : 'drop-shadow-[0_12px_24px_rgba(15,23,42,0.06)]'
