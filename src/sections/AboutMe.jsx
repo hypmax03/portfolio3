@@ -1,50 +1,59 @@
 import React from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 
-export default function AboutMe({ isDark = true }) {
+const ABOUT_DETAILS = [
+  { label: 'LOCATION', value: 'India' },
+  { label: 'FOCUS', value: 'Web Development' },
+  { label: 'STATUS', value: 'Open to opportunities' },
+]
+
+export default function AboutMe() {
+  const shouldReduceMotion = useReducedMotion()
+
   return (
     <section
       id="about"
-      className={`relative w-full py-20 sm:py-28 lg:py-36 overflow-visible transition-colors duration-500 border-t ${
-        isDark
-          ? 'border-white/[0.08] text-[#F4F4F6]'
-          : 'border-slate-200 text-slate-900'
-      }`}
+      aria-labelledby="about-heading"
+      className="relative w-full pt-16 sm:pt-20 lg:pt-24 pb-8 sm:pb-10 lg:pb-12 bg-transparent text-[#FFFFFF] overflow-x-clip selection:bg-[#FFFFFF] selection:text-[#000000]"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-          {/* Left Column: Eyebrow + Large Serif Heading */}
-          <div className="lg:col-span-6 flex flex-col items-start">
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: shouldReduceMotion ? 0.2 : 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-5xl mx-auto flex flex-col items-center text-center"
+        >
+          <p className="type-eyebrow text-[#A3A3A3]">
+            A LITTLE ABOUT ME
+          </p>
 
-            <h2
-              className={`font-serif dm-serif-display text-3xl xs:text-4xl sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight leading-[0.98] select-none transition-all duration-300 ${isDark
-                  ? 'text-[#F4F4F6] hover:text-white hover:drop-shadow-[0_0_35px_rgba(255,255,255,0.4)]'
-                  : 'text-slate-900 hover:text-slate-950'
-                }`}
-            >
-              A little more <br />
-              about me.
-            </h2>
-          </div>
+          <h2
+            id="about-heading"
+            className="mt-4 sm:mt-5 w-full font-display font-normal text-[clamp(2.5rem,6.4vw,5.25rem)] tracking-[-0.01em] leading-[0.94] text-[#FFFFFF]"
+          >
+            I build digital experiences with curiosity and code.
+          </h2>
 
-          {/* Right Column: Genuine Human Intro */}
-          <div className="lg:col-span-6 lg:pt-8 flex flex-col gap-6 text-base sm:text-lg lg:text-xl font-sans font-light leading-relaxed">
-            <p className={isDark ? 'text-neutral-300' : 'text-slate-700'}>
-              I'm{' '}
-              <strong className={isDark ? 'text-white font-medium' : 'text-slate-950 font-semibold'}>
-                Manu Anand
-              </strong>
-              , a MERN Stack Developer with a background in Computer Engineering. I enjoy building
-              modern web experiences, experimenting with new technologies, and constantly learning
-              through hands-on projects.
-            </p>
-            <p className={isDark ? 'text-neutral-400' : 'text-slate-600'}>
-              When I'm away from the editor, I usually end up somewhere between football, cricket,
-              movies, and gaming.
-            </p>
+          <p className="mt-6 sm:mt-8 max-w-2xl font-sans font-normal text-[clamp(0.975rem,1.3vw,1.125rem)] leading-relaxed text-[#A3A3A3]">
+            I&apos;m ManuAnand, a developer who enjoys building for the web, exploring new
+            technologies, and turning ideas into useful experiences.
+          </p>
+
+          <div className="mt-8 sm:mt-10 w-full max-w-3xl grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
+            {ABOUT_DETAILS.map((item) => (
+              <div key={item.label} className="flex flex-col items-center text-center">
+                <span className="font-mono text-[11px] font-normal uppercase tracking-[0.18em] text-[#A3A3A3]">
+                  {item.label}
+                </span>
+                <span className="mt-2 font-sans text-sm sm:text-base font-medium text-[#FFFFFF]">
+                  {item.value}
+                </span>
+              </div>
+            ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
-    
   )
 }

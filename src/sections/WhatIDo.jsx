@@ -1,274 +1,257 @@
-import React, { useRef } from 'react'
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
-import { Code2, Sparkles, Terminal } from 'lucide-react'
+import React, { useState, useEffect, useRef } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import WhatIDoCard from '../components/WhatIDoCard'
+import ToolDock from '../components/ToolDock'
+import {
+  bindAudioUnlockOnFirstGesture,
+  playCardFlipSound,
+  playCardShuffleSound,
+} from '../utils/cardSounds'
 
-export default function WhatIDo({ isDark = true }) {
-  const sectionRef = useRef(null)
+const SERVICE_CARDS = [
+  {
+    id: 'promo',
+    suit: 'spade',
+    title: 'Landing Page',
+    
+    description:
+      'I build focused websites that introduce a brand, highlight what it offers, and guide visitors towards taking action.',
+  },
+  {
+    id: 'ecommerce',
+    suit: 'club',
+    title: 'E-commerce Websites',
+   
+    description:
+      'I create online stores that make it easier to explore products, understand details, and complete purchases.',
+  },
+  {
+    id: 'ai',
+    suit: 'heart',
+    title: 'AI-powered Applications',
+    description:
+      'I build applications that use AI to make useful tasks easier, from generating content to working with information.',
+  },
+  {
+    id: 'dashboards',
+    suit: 'diamond',
+    title: 'Dashboards & Management Systems',
+    description:
+      'I develop practical dashboards and management tools that help people organise information, track activity, and manage everyday workflows.',
+  },
+]
+
+// Plays the initial shuffle animation at most once per page visit
+let hasPlayedShuffleThisVisit = false
+
+export default function WhatIDo() {
   const shouldReduceMotion = useReducedMotion()
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  })
-  const decorParallaxX = useTransform(
-    scrollYProgress,
-    [0, 1],
-    shouldReduceMotion ? [0, 0] : [-30, 30]
+  const [flippedId, setFlippedId] = useState(null)
+  const [hoveredIndex, setHoveredIndex] = useState(null)
+  const [isDeckHovered, setIsDeckHovered] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(false)
+  const [isCompactDesktop, setIsCompactDesktop] = useState(true)
+  const [phase, setPhase] = useState(() =>
+    hasPlayedShuffleThisVisit ? 'ready' : 'waiting'
   )
 
-  const capabilities = [
-    {
-      id: '01',
-      title: 'Frontend & UI',
-      icon: Sparkles,
-      description:
-        'Building responsive, interactive web interfaces with React, Next.js, and Tailwind CSS. Focused on fluid motion and clean component systems.',
-      tags: ['React', 'Next.js', 'Tailwind', 'Framer Motion'],
-    },
-    {
-      id: '02',
-      title: 'Backend & APIs',
-      icon: Terminal,
-      description:
-        'Developing secure, structured REST APIs and server architectures with Node.js and Express. Clean routing, auth flows, and maintainable logic.',
-      tags: ['Node.js', 'Express.js', 'REST APIs', 'JWT'],
-    },
-    {
-      id: '03',
-      title: 'Database & Full-Stack',
-      icon: Code2,
-      description:
-        'Connecting frontend applications with MongoDB schemas. Designing efficient data models, state handling, and end-to-end full-stack integration.',
-      tags: ['MongoDB', 'Mongoose', 'Full-Stack', 'Data Flow'],
-    },
-  ]
+  const sectionRef = useRef(null)
+  const cardRefs = useRef({})
+  const timersRef = useRef([])
 
-  const technologies = [
-    { label: 'React.js', category: 'Frontend' },
-    { label: 'Next.js', category: 'Frontend' },
-    { label: 'JavaScript (ES6+)', category: 'Core' },
-    { label: 'Tailwind CSS', category: 'Styling' },
-    { label: 'Framer Motion', category: 'Animation' },
-    { label: 'Node.js', category: 'Backend' },
-    { label: 'Express.js', category: 'Backend' },
-    { label: 'MongoDB', category: 'Database' },
-    { label: 'REST APIs', category: 'Architecture' },
-    { label: 'Git / GitHub', category: 'Tools' },
-  ]
+  // Bind silent AudioContext unlock on first user interaction
+  useEffect(() => {
+    bindAudioUnlockOnFirstGesture()
+  }, [])
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.1,
+  // Track desktop vs mobile/tablet deck breakpoints
+  useEffect(() => {
+    const syncViewport = () => {
+      const w = window.innerWidth
+      setIsDesktop(w >= 1024)
+      setIsCompactDesktop(w < 1280)
+    }
+    syncViewport()
+    window.addEventListener('resize', syncViewport)
+    return () => window.removeEventListener('resize', syncViewport)
+  }, [])
+
+  // One-time entrance shuffle + sequential deal when section enters viewport
+  useEffect(() => {
+    if (shouldReduceMotion || hasPlayedShuffleThisVisit) {
+      hasPlayedShuffleThisVisit = true
+      return
+    }
+
+    const target = sectionRef.current
+    if (!target) return
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || hasPlayedShuffleThisVisit) return
+        hasPlayedShuffleThisVisit = true
+        io.disconnect()
+
+        setPhase('shuffle')
+        playCardShuffleSound()
+
+        const dealTimer = setTimeout(() => {
+          setPhase('deal')
+        }, 500)
+
+        const readyTimer = setTimeout(() => {
+          setPhase('ready')
+        }, 1250)
+
+        timersRef.current.push(dealTimer, readyTimer)
       },
-    },
+      { threshold: 0.22 }
+    )
+
+    io.observe(target)
+
+    return () => {
+      io.disconnect()
+      timersRef.current.forEach((id) => clearTimeout(id))
+      timersRef.current = []
+    }
+  }, [shouldReduceMotion])
+
+  // Close flipped card when clicking/tapping outside cards or pressing Escape
+  useEffect(() => {
+    if (!flippedId) return
+
+    const handlePointerDown = (e) => {
+      const clickedInsideCard = Object.values(cardRefs.current).some(
+        (el) => el && el.contains(e.target)
+      )
+      if (!clickedInsideCard) {
+        setFlippedId(null)
+        playCardFlipSound(false)
+      }
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setFlippedId(null)
+        playCardFlipSound(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [flippedId])
+
+  const handleSelectFlip = (id) => {
+    const isClosingSame = flippedId === id
+    setFlippedId(isClosingSame ? null : id)
+    playCardFlipSound(!isClosingSame)
   }
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 16, filter: 'blur(4px)' },
-    visible: {
-      opacity: 1,
-      y: 0,
-      filter: 'blur(0px)',
-      transition: {
-        duration: 0.6,
-        ease: [0.16, 1, 0.3, 1],
-      },
-    },
-  }
+  const effectivePhase = shouldReduceMotion ? 'ready' : phase
 
   return (
     <section
       id="what-i-do"
       ref={sectionRef}
-      className={`relative w-full py-16 sm:py-24 lg:py-28 overflow-hidden selection:bg-white/20 selection:text-white transition-colors duration-500 ${
-        isDark ? 'bg-transparent text-[#F4F4F6]' : 'bg-transparent text-slate-900'
-      }`}
+      className="relative w-full py-12 sm:py-16 lg:py-20 overflow-x-clip bg-transparent text-[#F5F2ED] selection:bg-[#FFFFFF] selection:text-[#000000]"
     >
-
-      {/* Ambient Background Lighting */}
-      <div className="absolute inset-0 pointer-events-none -z-10 select-none overflow-hidden">
-        {/* Ambient Top Lighting */}
-        {isDark ? (
-          <div className="absolute top-0 inset-x-0 h-80 bg-[radial-gradient(ellipse_at_50%_0%,_rgba(255,255,255,0.05)_0%,_transparent_70%)]" />
-        ) : (
-          <div className="absolute top-0 inset-x-0 h-80 bg-[radial-gradient(ellipse_at_50%_0%,_rgba(255,255,255,0.85)_0%,_rgba(241,245,249,0.35)_50%,_transparent_70%)]" />
-        )}
-        <motion.div
-          style={{ x: decorParallaxX }}
-          className={`absolute top-12 left-0 w-full h-[1px] bg-gradient-to-r from-transparent ${
-            isDark ? 'via-white/[0.08]' : 'via-slate-300/80'
-          } to-transparent`}
-        />
-        <div className="absolute inset-0 bg-grain opacity-[0.02]" />
-      </div>
-
       <div className="relative max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12">
-        {/* Section Header */}
-        <div
-          className={`flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-6 sm:pb-8 mb-12 sm:mb-16 ${
-            isDark ? 'border-white/[0.08]' : 'border-slate-300/80'
-          }`}
-        >
-          <div>
-            <motion.h2
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className={`text-3xl sm:text-5xl lg:text-6xl font-serif dm-serif-display uppercase tracking-tight leading-none select-none transition-all duration-300 ${
-                isDark
-                  ? 'text-[#F4F4F6] hover:text-white hover:drop-shadow-[0_0_25px_rgba(255,255,255,0.6)]'
-                  : 'text-slate-900 hover:text-slate-950'
-              }`}
-            >
-              CRAFT & STACK
-            </motion.h2>
-          </div>
-
-          <motion.p
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+        {/* Centered Editorial Heading (preserved) */}
+        <div className="flex flex-col items-center text-center mb-8 sm:mb-10 lg:mb-12">
+          <motion.h2
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-            className={`text-xs sm:text-sm font-mono uppercase tracking-wider max-w-md md:text-right ${
-              isDark ? 'text-neutral-400' : 'text-slate-600'
-            }`}
+            transition={{ duration: shouldReduceMotion ? 0.25 : 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="type-section-heading uppercase select-none text-[#F5F2ED]"
           >
-            Computer Engineer building responsive, full-stack web applications across the modern JavaScript ecosystem.
-          </motion.p>
+            WHAT <span className="text-[#FFFFFF]">I</span> DO
+          </motion.h2>
         </div>
 
-        {/* 1. What I Do: Compact 3-Pillar Cards */}
-        <div className="mb-12 sm:mb-16">
-          <div className="flex items-center gap-3 mb-6">
-            <span
-              className={`text-[11px] font-mono uppercase tracking-wider px-3 py-0.5 rounded-full border backdrop-blur-xl ${
-                isDark
-                  ? 'border-white/10 bg-white/[0.02] text-neutral-300'
-                  : 'border-slate-200/90 bg-white/85 shadow-sm text-slate-800'
-              }`}
-            >
-              What I Do
-            </span>
-            <div className={`h-[1px] flex-1 ${isDark ? 'bg-white/[0.06]' : 'bg-slate-300/80'}`} />
-          </div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-5"
+        {/* Desktop: Symmetrical 4-Card Overlapping Fan */}
+        {isDesktop ? (
+          <div
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setIsDeckHovered(true)
+            }}
+            onPointerLeave={() => {
+              setIsDeckHovered(false)
+              setHoveredIndex(null)
+            }}
+            style={{ perspective: '1400px' }}
+            className="relative mx-auto w-full h-[410px] xl:h-[445px] flex items-center justify-center"
           >
-            {capabilities.map((cap) => {
-              const IconComp = cap.icon
-              return (
-                <motion.div
-                  key={cap.id}
-                  variants={itemVariants}
-                  whileHover={{ y: -4 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                  className={`p-5 sm:p-6 rounded-2xl border backdrop-blur-2xl transition-all duration-300 ${
-                    isDark
-                      ? 'bg-neutral-900/40 border-white/[0.08] hover:border-white/20 hover:bg-neutral-900/70 hover:shadow-[0_12px_30px_rgba(0,0,0,0.5)]'
-                      : 'bg-white/85 border-slate-200/90 shadow-[0_10px_30px_-4px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.02)] hover:bg-white hover:border-slate-300 hover:shadow-[0_20px_45px_-6px_rgba(15,23,42,0.08)]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[11px] font-mono text-neutral-500 tracking-widest">{cap.id}</span>
-                    <div
-                      className={`p-2 rounded-xl border backdrop-blur-md ${
-                        isDark
-                          ? 'border-white/10 bg-white/[0.03] text-neutral-300'
-                          : 'border-slate-200/90 bg-slate-50 text-slate-900 shadow-sm'
-                      }`}
-                    >
-                      <IconComp className="w-4 h-4" />
-                    </div>
-                  </div>
-
-                  <h3
-                    className={`text-lg font-bold tracking-tight mb-2 ${
-                      isDark ? 'text-white' : 'text-slate-900'
-                    }`}
-                  >
-                    {cap.title}
-                  </h3>
-
-                  <p
-                    className={`text-xs sm:text-sm leading-relaxed mb-4 ${
-                      isDark ? 'text-neutral-400' : 'text-slate-600'
-                    }`}
-                  >
-                    {cap.description}
-                  </p>
-
-                  <div
-                    className={`flex flex-wrap gap-1.5 pt-3 border-t ${
-                      isDark ? 'border-white/[0.06]' : 'border-slate-200/80'
-                    }`}
-                  >
-                    {cap.tags.map((t) => (
-                      <span
-                        key={t}
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded border backdrop-blur-md ${
-                          isDark
-                            ? 'border-white/5 bg-white/[0.02] text-neutral-400'
-                            : 'border-slate-200/80 bg-slate-100/80 text-slate-700'
-                        }`}
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </motion.div>
-              )
-            })}
-          </motion.div>
-        </div>
-
-        {/* 2. What I Use: Compact Integrated Tech Arsenal */}
-        <motion.div
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className={`p-5 sm:p-7 rounded-2xl border backdrop-blur-2xl transition-all duration-300 ${
-            isDark
-              ? 'bg-neutral-900/30 border-white/[0.08]'
-              : 'bg-white/85 border-slate-200/90 shadow-[0_10px_30px_-4px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.02)]'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <span
-              className={`text-[11px] font-mono uppercase tracking-wider ${
-                isDark ? 'text-neutral-400' : 'text-slate-600'
-              }`}
-            >
-              What I Use // Primary Stack
-            </span>
-            <span className="text-[11px] font-mono text-neutral-500">MERN Ecosystem</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {technologies.map((tech) => (
-              <span
-                key={tech.label}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-all duration-200 cursor-default backdrop-blur-md ${
-                  isDark
-                    ? 'border-white/10 bg-white/[0.03] text-neutral-300 hover:bg-white hover:text-black hover:border-white hover:shadow-[0_0_15px_rgba(255,255,255,0.45)]'
-                    : 'border-slate-200/90 bg-white/90 text-slate-800 shadow-sm hover:bg-white hover:border-slate-300 hover:text-slate-950 hover:shadow-md'
-                }`}
-              >
-                {tech.label}
-              </span>
+            {SERVICE_CARDS.map((card, index) => (
+              <WhatIDoCard
+                key={card.id}
+                card={card}
+                index={index}
+                layout="desktop"
+                phase={effectivePhase}
+                isDeckHovered={isDeckHovered}
+                hoveredIndex={hoveredIndex}
+                isFlipped={flippedId === card.id}
+                isCompactDesktop={isCompactDesktop}
+                shouldReduceMotion={Boolean(shouldReduceMotion)}
+                cardRef={(el) => {
+                  cardRefs.current[`desktop-${card.id}`] = el
+                }}
+                onSelectFlip={handleSelectFlip}
+                onHoverChange={setHoveredIndex}
+              />
             ))}
           </div>
-        </motion.div>
+        ) : (
+          /* Mobile & Tablet: Horizontally Scrollable Playing-Card Deck */
+          <div
+            role="region"
+            aria-label="Services playing card deck"
+            tabIndex={0}
+            className="flex items-center gap-5 overflow-x-auto snap-x snap-mandatory overscroll-x-contain px-6 sm:px-10 py-5 no-scrollbar focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFFFFF]"
+          >
+            {SERVICE_CARDS.map((card, index) => (
+              <WhatIDoCard
+                key={card.id}
+                card={card}
+                index={index}
+                layout="mobile"
+                phase="ready"
+                isFlipped={flippedId === card.id}
+                shouldReduceMotion={Boolean(shouldReduceMotion)}
+                cardRef={(el) => {
+                  cardRefs.current[`mobile-${card.id}`] = el
+                }}
+                onSelectFlip={handleSelectFlip}
+                onHoverChange={setHoveredIndex}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Integrated Tools & Stack Technology Dock */}
+        <div id="skills" className="mt-8 sm:mt-10 lg:mt-4">
+          <div className="flex flex-col items-center text-center mb-2 sm:mb-2 lg:mb-0">
+            <motion.h3
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: shouldReduceMotion ? 0.25 : 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="type-subsection-heading uppercase select-none text-[#D4D4D4]"
+            >
+              TOOLS <span className="text-[#E5E5E5]">&amp;</span> STACK
+            </motion.h3>
+          </div>
+
+          <div className="relative lg:-mt-4">
+            <ToolDock />
+          </div>
+        </div>
       </div>
     </section>
   )

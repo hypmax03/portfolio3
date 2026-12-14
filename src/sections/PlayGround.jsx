@@ -185,10 +185,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
         {/* ================================================================== */}
         {/* TOP EDITORIAL STATUS BAR */}
         {/* ================================================================== */}
-        <div
-          className={`flex items-center justify-between pb-6 mb-10 sm:mb-12 border-b ${isDark ? 'border-white/[0.08]' : 'border-slate-300/80'
-            }`}
-        >
+        <div className="flex items-center justify-between pb-6 mb-10 sm:mb-12">
           <button
             onClick={() => onNavigate?.('/')}
             className={`group inline-flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs font-mono tracking-wider uppercase active:scale-95 transition-all duration-300 cursor-pointer backdrop-blur-xl ${isDark
@@ -233,10 +230,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
         {/* ================================================================== */}
         {/* SECTION HEADER */}
         {/* ================================================================== */}
-        <div
-          className={`pb-12 sm:pb-16 mb-10 sm:mb-12 border-b transition-colors duration-300 ${isDark ? 'border-white/[0.08]' : 'border-slate-300/80'
-            }`}
-        >
+        <div className="pb-12 sm:pb-16 mb-10 sm:mb-12 transition-colors duration-300">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               {/* Eyebrow Pills */}
@@ -259,7 +253,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
                 initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.7, delay: 0.08 }}
-                className={`text-3xl xs:text-4xl sm:text-6xl lg:text-7xl font-serif dm-serif-display uppercase tracking-tight leading-none select-none transition-all duration-300 ${isDark
+                className={`text-[clamp(2.5rem,7vw,4.75rem)] font-display font-normal uppercase tracking-[-0.01em] leading-[0.9] select-none transition-all duration-300 ${isDark
                   ? 'text-[#F4F4F6] drop-shadow-[0_15px_40px_rgba(0,0,0,0.9)] hover:text-white hover:drop-shadow-[0_0_35px_rgba(255,255,255,0.7)]'
                   : 'text-slate-900 drop-shadow-[0_10px_25px_rgba(255,255,255,0.95)] hover:text-slate-950'
                   }`}
@@ -344,7 +338,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
                   </span>
                 </div>
                 <h3
-                  className={`text-xl sm:text-2xl font-serif dm-serif-display uppercase tracking-tight mb-1.5 ${isDark ? 'text-white' : 'text-slate-900'
+                  className={`text-xl sm:text-2xl font-display font-normal uppercase tracking-[0.01em] mb-1.5 ${isDark ? 'text-white' : 'text-slate-900'
                     }`}
                 >
                   Creative Sandbox & Micro-Tools In Development.
@@ -563,7 +557,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
               HAVE A SIDE PROJECT OR OPEN-SOURCE IDEA?
             </span>
             <h3
-              className={`text-2xl sm:text-3xl font-serif dm-serif-display uppercase tracking-tight mb-2 ${
+              className={`text-2xl sm:text-3xl font-display font-normal uppercase tracking-[0.01em] mb-2 ${
                 isDark ? 'text-white' : 'text-slate-900'
               }`}
             >

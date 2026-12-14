@@ -1,16 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import {
-  ArrowUp,
-  ArrowUpRight,
-  Mail,
-  Copy,
-  Check,
-  Clock,
-} from 'lucide-react'
+import { Mail } from 'lucide-react'
 
-// Pixel-perfect SVG icons for brand links matching HeroActions.jsx
-const GithubIcon = ({ className = 'w-4 h-4' }) => (
+const GithubIcon = ({ className = 'w-10 h-10' }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
     <path
       fillRule="evenodd"
@@ -20,244 +12,174 @@ const GithubIcon = ({ className = 'w-4 h-4' }) => (
   </svg>
 )
 
-const LinkedinIcon = ({ className = 'w-4 h-4' }) => (
+const LinkedinIcon = ({ className = 'w-10 h-10' }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
   </svg>
 )
 
-const InstagramIcon = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-  </svg>
-)
+const NOTE_LINES = [
+  'Hey, glad you made it here.',
+  'I enjoy turning ideas into things people can use.',
+  'Have something interesting in mind?',
+  "Let's build something together.",
+]
 
-export default function Footer({ isDark = true, onOpenContact }) {
+const SOCIAL_TILES = [
+  {
+    name: 'Email',
+    href: 'mailto:manuanandam@gmail.com',
+    icon: Mail,
+    ariaLabel: 'Send email to manuanandam@gmail.com',
+    baseRotate: -7,
+    hoverRotate: -2,
+    yOffset: 6,
+    zIndex: 10,
+    external: false,
+  },
+  {
+    name: 'LinkedIn',
+    href: 'https://linkedin.com',
+    icon: LinkedinIcon,
+    ariaLabel: 'Open LinkedIn',
+    baseRotate: 3,
+    hoverRotate: 0,
+    yOffset: -6,
+    zIndex: 20,
+    external: true,
+  },
+  {
+    name: 'GitHub',
+    href: 'https://github.com/hypmax03',
+    icon: GithubIcon,
+    ariaLabel: 'Open GitHub profile',
+    baseRotate: 8,
+    hoverRotate: 3,
+    yOffset: 8,
+    zIndex: 30,
+    external: true,
+  },
+]
+
+export default function Footer() {
   const footerRef = useRef(null)
   const isInView = useInView(footerRef, { once: true, amount: 0.15 })
   const shouldReduceMotion = useReducedMotion()
 
-  const [copied, setCopied] = useState(false)
   const [localTime, setLocalTime] = useState('')
 
-  // Live Kerala (Asia/Kolkata, IST) Clock
   useEffect(() => {
     const updateTime = () => {
       try {
         const now = new Date()
-        const timeStr = now.toLocaleTimeString('en-US', {
+        const formatted = now.toLocaleTimeString('en-US', {
           timeZone: 'Asia/Kolkata',
           hour: '2-digit',
           minute: '2-digit',
           hour12: true,
         })
-        setLocalTime(timeStr)
+        setLocalTime(formatted)
       } catch {
-        setLocalTime('07:30 PM')
+        setLocalTime('')
       }
     }
+
     updateTime()
-    const timer = setInterval(updateTime, 10000)
+    const timer = setInterval(updateTime, 15000)
     return () => clearInterval(timer)
   }, [])
-
-  const handleCopyEmail = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText('manuanandam@gmail.com')
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2200)
-      }
-    } catch {
-      // Fallback
-    }
-  }
-
-  const scrollToTop = () => {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-  }
-
-  const socialLinks = [
-    { name: 'GitHub', icon: GithubIcon, href: 'https://github.com/hypmax03', handle: '@hypmax03' },
-    { name: 'LinkedIn', icon: LinkedinIcon, href: 'https://linkedin.com', handle: '/in/manuanand' },
-    { name: 'Instagram', icon: InstagramIcon, href: 'https://instagram.com/manu_x03', handle: '@manu_x03' },
-    { name: 'Email', icon: Mail, href: 'mailto:manuanandam@gmail.com', handle: 'manuanandam@gmail.com' },
-  ]
 
   return (
     <footer
       id="contact"
       ref={footerRef}
-      className={`relative w-full overflow-hidden transition-colors duration-500 selection:bg-white/20 selection:text-white pt-16 sm:pt-24 pb-12 sm:pb-16 border-t ${
-        isDark ? 'border-white/[0.08]' : 'border-slate-200'
-      } ${
-        isDark ? 'bg-black text-[#F4F4F6]' : 'bg-[#F8FAFC] text-slate-900'
-      }`}
+      className="relative w-full bg-transparent text-[#FFFFFF] overflow-x-clip pt-4 sm:pt-6 pb-20 sm:pb-24 selection:bg-[#FFFFFF] selection:text-[#000000]"
     >
-      {/* 1. Atmospheric Studio Lighting (Dark mode ambient lighting) */}
-      <div className="absolute inset-0 pointer-events-none -z-10 select-none overflow-hidden">
-        {isDark && (
-          <>
-            <div className="absolute top-0 inset-x-0 h-[450px] bg-[radial-gradient(ellipse_at_50%_0%,_rgba(255,255,255,0.07)_0%,_transparent_65%)]" />
-            <div className="absolute bottom-1/4 left-1/2 -translate-x-1/2 w-[900px] sm:w-[1200px] h-[550px] rounded-full blur-[110px] bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.07)_0%,_rgba(255,255,255,0.015)_40%,_transparent_70%)]" />
-          </>
-        )}
-        <div className="absolute inset-0 bg-grain opacity-[0.02]" />
-      </div>
-
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-  
-        <div className="mb-14 sm:mb-20 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center text-center"
-          >
-            <button
-              type="button"
-              onClick={onOpenContact}
-              className="group text-center cursor-pointer outline-none block w-full mx-auto"
-              aria-label="Open contact panel"
-            >
-              <h2
-                className={`font-serif dm-serif-display text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.2rem] tracking-tight leading-[1.03] mb-6 select-none transition-all duration-300 text-center ${
-                  isDark
-                    ? 'text-[#F4F4F6] drop-shadow-[0_15px_40px_rgba(0,0,0,0.9)] group-hover:text-white group-hover:drop-shadow-[0_0_35px_rgba(255,255,255,0.7)]'
-                    : 'text-slate-900 drop-shadow-[0_10px_25px_rgba(255,255,255,0.95)] group-hover:text-slate-950'
-                }`}
-              >
-                Let's grow your next idea.
-              </h2>
-            </button>
-
-            <div className="flex flex-col items-center justify-center gap-6 pt-2 max-w-2xl mx-auto">
-              <p
-                className={`text-sm sm:text-base leading-relaxed font-sans text-center transition-colors duration-300 ${
-                  isDark ? 'text-neutral-400' : 'text-slate-600'
-                }`}
-              >
-                From early architecture to refined user experiences, I build products that earn
-                trust, move quickly, and scale. Have a project in mind or want to explore opportunities?
-              </p>
-
-              {/* Action Buttons to open the Contact Drawer or Copy Email */}
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={onOpenContact}
-                  className={`inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase transition-all duration-300 cursor-pointer ${
-                    isDark
-                      ? 'bg-white text-black hover:bg-neutral-200 hover:shadow-[0_0_25px_rgba(255,255,255,0.4)] active:scale-95'
-                      : 'bg-slate-900 text-white hover:bg-slate-800 shadow-[0_8px_20px_rgba(15,23,42,0.22)] active:scale-95'
-                  }`}
-                >
-                  <span>Get In Touch</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className={`flex items-center gap-2 px-4 py-3 rounded-full border text-xs font-mono transition-all duration-200 cursor-pointer ${
-                    isDark
-                      ? 'border-white/10 bg-white/[0.04] text-neutral-300 hover:bg-white/[0.1] hover:text-white'
-                      : 'border-slate-200/90 bg-white text-slate-800 hover:bg-slate-50 shadow-sm'
-                  }`}
-                  aria-label="Copy email address"
-                  title="Copy email address"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 text-neutral-400" />
-                      <span>manuanandam@gmail.com</span>
-                    </>
-                  )}
-                </button>
-
-                {/* Live IST clock */}
-                <div
-                  className={`flex items-center gap-2 px-3.5 py-3 rounded-full border text-xs font-mono ${
-                    isDark
-                      ? 'border-white/5 bg-white/[0.02] text-neutral-400'
-                      : 'border-slate-200/80 bg-white/80 text-slate-600 shadow-xs'
-                  }`}
-                >
-                  <Clock className="w-3.5 h-3.5 text-neutral-500" />
-                  <span>IST {localTime || 'Active'}</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        {/* Top Metadata Area */}
+        <div className="flex flex-col sm:flex-row sm:justify-end mb-8 sm:mb-10">
+          <div className="flex flex-col items-start sm:items-end text-left sm:text-right">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A3A3A3]">
+              CURRENTLY
+            </span>
+            <span className="mt-1.5 font-sans text-sm text-[#FFFFFF]">
+              {localTime ? `Kerala, India · ${localTime} IST` : 'Kerala, India'}
+            </span>
+          </div>
         </div>
 
-        {/* ==================================================================== */}
-        {/* BOTTOM FOOTER BAR (Credits & Social Links) */}
-        {/* ==================================================================== */}
-        <div
-          className={`pt-8 pb-4 border-t transition-colors duration-300 flex flex-col sm:flex-row items-center justify-between gap-5 text-xs font-mono ${
-            isDark ? 'border-white/[0.08]' : 'border-slate-200'
-          }`}
+        {/* Central Note Card + Overlapping Oversized Social Tiles */}
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: shouldReduceMotion ? 0.2 : 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="relative max-w-[600px] mx-auto flex flex-col items-center pb-6 sm:pb-8"
         >
-          {/* Left: Designer / Developer Credit */}
-          <div
-            className={`tracking-wide text-center sm:text-left ${
-              isDark ? 'text-neutral-400' : 'text-slate-600'
-            }`}
+          {/* Slightly Rotated Monochrome Notebook Card */}
+          <div className="w-full rounded-[20px] sm:rounded-[24px] bg-[#111111] border border-[#292929] px-6 pt-7 pb-20 sm:px-10 sm:pt-9 sm:pb-24 -rotate-[0.75deg] sm:-rotate-[1.75deg]">
+            <div className="pb-4 border-b border-[#292929]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A3A3A3] block">
+                A NOTE FROM MANUANAND
+              </span>
+            </div>
+
+            <div className="divide-y divide-[#292929]">
+              {NOTE_LINES.map((line) => (
+                <p
+                  key={line}
+                  className="py-3.5 sm:py-4 font-sans text-[16px] sm:text-[20px] font-normal leading-snug tracking-[-0.015em] text-[#FFFFFF] border-b border-transparent last:border-b-0"
+                >
+                  {line}
+                </p>
+              ))}
+              {/* Final ruled bottom line */}
+              <div aria-hidden="true" className="h-0 border-t border-[#292929]" />
+            </div>
+          </div>
+
+          {/* Overlapping Rounded-Square Monochrome Social Tiles */}
+          <nav
+            aria-label="Social Links"
+            className="relative z-20 -mt-12 sm:-mt-16 flex items-center justify-center"
           >
-            Designed & Built by{' '}
-            <span className={`font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Manu Anand
-            </span>{' '}
-            · Kerala, India @2026
-          </div>
-
-          {/* Right: Text-based Social Links & Back to Top */}
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto">
-            <nav aria-label="Social Profiles" className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
-              {socialLinks.map((social) => {
-                const Icon = social.icon
-                return (
-                  <a
-                    key={social.name}
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`group inline-flex items-center gap-1.5 transition-all duration-200 outline-none ${
-                      isDark
-                        ? 'text-neutral-400 hover:text-white'
-                        : 'text-slate-600 hover:text-slate-950'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{social.name}</span>
-                    <ArrowUpRight className="w-3 h-3 opacity-60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-                  </a>
-                )
-              })}
-            </nav>
-
-            {/* Back to Top Button */}
-            <button
-              onClick={scrollToTop}
-              className={`p-2 rounded-xl border transition-all duration-200 flex items-center justify-center group cursor-pointer ${
-                isDark
-                  ? 'border-white/10 bg-white/[0.03] text-neutral-400 hover:text-white hover:border-white/30 hover:bg-white/[0.08]'
-                  : 'border-slate-200/90 bg-white text-slate-700 hover:text-slate-950 hover:bg-slate-50 shadow-sm'
-              }`}
-              aria-label="Scroll back to top"
-            >
-              <ArrowUp className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
-            </button>
-          </div>
-        </div>
+            {SOCIAL_TILES.map((tile) => {
+              const Icon = tile.icon
+              return (
+                <motion.a
+                  key={tile.name}
+                  href={tile.href}
+                  target={tile.external ? '_blank' : undefined}
+                  rel={tile.external ? 'noreferrer' : undefined}
+                  aria-label={tile.ariaLabel}
+                  initial={false}
+                  style={{
+                    zIndex: tile.zIndex,
+                    rotate: shouldReduceMotion ? tile.baseRotate * 0.5 : tile.baseRotate,
+                    y: tile.yOffset,
+                  }}
+                  whileHover={
+                    shouldReduceMotion
+                      ? undefined
+                      : {
+                          y: tile.yOffset - 10,
+                          rotate: tile.hoverRotate,
+                          scale: 1.04,
+                          zIndex: 40,
+                        }
+                  }
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                  className="-mx-2 sm:-mx-3 w-[88px] h-[88px] sm:w-[116px] sm:h-[116px] lg:w-[128px] lg:h-[128px] rounded-[22px] sm:rounded-[28px] bg-[#000000] border-[1.5px] border-[#FFFFFF] text-[#FFFFFF] hover:bg-[#111111] flex items-center justify-center transition-colors duration-200 focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-[#FFFFFF] focus-visible:outline-offset-4"
+                >
+                  <Icon
+                    className="w-9 h-9 sm:w-12 sm:h-12 text-[#FFFFFF]"
+                    strokeWidth={1.65}
+                  />
+                </motion.a>
+              )
+            })}
+          </nav>
+        </motion.div>
       </div>
     </footer>
   )

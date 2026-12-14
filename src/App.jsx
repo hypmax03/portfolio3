@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './sections/Hero'
-import AboutMe from './sections/AboutMe'
 import WhatIDo from './sections/WhatIDo'
 import Projects from './sections/Projects'
+import AboutMe from './sections/AboutMe'
 import ProjectsPage from './sections/ProjectsPage'
 import PlayGround from './sections/PlayGround'
 import Footer from './sections/Footer'
@@ -11,9 +11,11 @@ import EyeBlinkTransition from './components/EyeBlinkTransition'
 import PixelGamingBackground from './components/PixelGamingBackground'
 import ContactDrawer from './components/ContactDrawer'
 import PhysicsBallEasterEgg from './components/PhysicsBallEasterEgg'
+import ExperimentalLoader from './components/ExperimentalLoader'
+import PortfolioGoldfish from './components/PortfolioGoldfish'
 
 export default function App() {
-  const [isDark, setIsDark] = useState(true)
+  const [isDark] = useState(true)
   const [isContactOpen, setIsContactOpen] = useState(false)
   const [blinkPhase, setBlinkPhase] = useState('idle') // 'idle' | 'closing' | 'closed' | 'opening'
   const isBlinkingRef = useRef(false)
@@ -34,14 +36,9 @@ export default function App() {
   })
 
   useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add('dark')
-      document.documentElement.classList.remove('light')
-    } else {
-      document.documentElement.classList.remove('dark')
-      document.documentElement.classList.add('light')
-    }
-  }, [isDark])
+    document.documentElement.classList.add('dark')
+    document.documentElement.classList.remove('light')
+  }, [])
 
   // Support browser back/forward buttons & URL hash changes
   useEffect(() => {
@@ -85,14 +82,14 @@ export default function App() {
 
   // Cinematic eye-blink navigation & route redirect transition
   const handleNavigate = (dest) => {
-    if (isBlinkingRef.current) return
-    isBlinkingRef.current = true
-
-    // Case Contact: open the slide-over drawer immediately from the right
+    // Open contact drawer directly without locking blink state
     if (dest === '#contact' || dest === 'contact') {
       setIsContactOpen(true)
       return
     }
+
+    if (isBlinkingRef.current) return
+    isBlinkingRef.current = true
 
     // Phase 1: Eyelids sweep shut
     setBlinkPhase('closing')
@@ -107,49 +104,45 @@ export default function App() {
         window.history.pushState(null, '', '/projects')
         window.scrollTo({ top: 0, behavior: 'instant' })
       }
-      // Case 2: About Me section anchor (on main landing page)
-      else if (dest === '/about' || dest === '#about' || dest === '/#about') {
+      // Case 2: Section anchors from main landing page or sub-routes
+      else if (
+        dest === '/about' ||
+        dest === '#about' ||
+        dest === '/#about' ||
+        dest === '/#what-i-do' ||
+        dest === '#what-i-do' ||
+        dest === 'what-i-do' ||
+        dest === '/#skills' ||
+        dest === '#skills' ||
+        dest === 'skills'
+      ) {
+        const cleanId = dest.replace(/^\/?#?/, '')
         if (currentPath !== '/') {
           setCurrentPath('/')
-          window.history.pushState(null, '', '/#about')
+          window.history.pushState(null, '', `/#${cleanId}`)
           setTimeout(() => {
-            const el = document.getElementById('about')
+            const el = document.getElementById(cleanId)
             if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
           }, 35)
         } else {
-          const el = document.getElementById('about')
+          const el = document.getElementById(cleanId)
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          window.history.pushState(null, '', '#about')
+          window.history.pushState(null, '', `#${cleanId}`)
         }
       }
-      // Case 3: What I Do section anchor (on main landing page)
-      else if (dest === '/#what-i-do' || dest === '#what-i-do' || dest === 'what-i-do') {
-        if (currentPath !== '/') {
-          setCurrentPath('/')
-          window.history.pushState(null, '', '/#what-i-do')
-          setTimeout(() => {
-            const el = document.getElementById('what-i-do')
-            if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
-          }, 35)
-        } else {
-          const el = document.getElementById('what-i-do')
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          window.history.pushState(null, '', '#what-i-do')
-        }
-      }
-      // Case 4: Redirect to dedicated Playground page
+      // Case 3: Redirect to dedicated Playground page
       else if (dest === '/playground' || dest === '#playground') {
         setCurrentPath('/playground')
         window.history.pushState(null, '', '/playground')
         window.scrollTo({ top: 0, behavior: 'instant' })
       }
-      // Case 5: Redirect to Main Home page
+      // Case 4: Redirect to Main Home page
       else if (dest === '/' || dest === '#home' || dest === 'home') {
         setCurrentPath('/')
         window.history.pushState(null, '', '/')
         window.scrollTo({ top: 0, behavior: 'instant' })
       }
-      // Case 6: Generic in-page anchor link
+      // Case 5: Generic in-page anchor link
       else if (dest.startsWith('#')) {
         const targetId = dest.replace('#', '')
         if (targetId === 'home') {
@@ -166,7 +159,6 @@ export default function App() {
         } else if (currentPath !== '/') {
           setCurrentPath('/')
           window.history.pushState(null, '', dest)
-          // Allow home DOM elements to mount before scrolling
           setTimeout(() => {
             const el = document.getElementById(targetId)
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -192,15 +184,15 @@ export default function App() {
   }
 
   return (
-    <main
-      className={`min-h-screen transition-colors duration-500 relative ${
-        isDark
-          ? 'bg-black text-[#F4F4F6]'
-          : 'bg-[#F8FAFC] text-slate-900'
-      }`}
-    >
-      {/* Subtle Ambient Background Lighting & Grid */}
+    <main className="min-h-screen relative bg-black text-[#F5F2ED]">
+      {/* Short Experimental Geometric Loader (initial load only) */}
+      <ExperimentalLoader />
+
+      {/* Background compatibility wrapper */}
       <PixelGamingBackground isDark={isDark} currentPath={currentPath} />
+
+      {/* Persistent Portfolio-Wide Living Goldfish (behind all foreground content) */}
+      <PortfolioGoldfish />
 
       {/* Cinematic Eye Blink Page Transition Overlay */}
       <EyeBlinkTransition phase={blinkPhase} />
@@ -215,7 +207,7 @@ export default function App() {
       {/* Interactive Physics Ball Easter Egg (Trigger: type 'ball') */}
       <PhysicsBallEasterEgg isDark={isDark} />
 
-      {/* Floating Bottom Navigation Dock (Visible on all pages) */}
+      {/* Expressive Typography Navigation */}
       <Navbar
         isDark={isDark}
         currentPath={currentPath}
@@ -224,19 +216,21 @@ export default function App() {
       />
 
       {/* Conditional Rendering: Main Page vs Dedicated Projects Showcase vs Dedicated Playground */}
-      {currentPath === '/playground' ? (
-        <PlayGround isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
-      ) : currentPath === '/projects' ? (
-        <ProjectsPage isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
-      ) : (
-        <>
-          <Hero isDark={isDark} onOpenContact={() => setIsContactOpen(true)} onNavigate={handleNavigate} />
-          <WhatIDo isDark={isDark} />
-          <Projects isDark={isDark} onNavigate={handleNavigate} />
-          <AboutMe isDark={isDark} />
-          <Footer isDark={isDark} onOpenContact={() => setIsContactOpen(true)} />
-        </>
-      )}
+      <div className="relative z-10">
+        {currentPath === '/playground' ? (
+          <PlayGround isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
+        ) : currentPath === '/projects' ? (
+          <ProjectsPage isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
+        ) : (
+          <>
+            <Hero isDark={isDark} onOpenContact={() => setIsContactOpen(true)} onNavigate={handleNavigate} />
+            <WhatIDo isDark={isDark} />
+            <Projects isDark={isDark} onNavigate={handleNavigate} />
+            <AboutMe isDark={isDark} />
+            <Footer isDark={isDark} onOpenContact={() => setIsContactOpen(true)} onNavigate={handleNavigate} />
+          </>
+        )}
+      </div>
     </main>
   )
 }
