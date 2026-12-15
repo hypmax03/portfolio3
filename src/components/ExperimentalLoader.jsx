@@ -83,7 +83,7 @@ export default function ExperimentalLoader() {
               }}
               className="font-display font-normal uppercase text-[clamp(4.25rem,12vw,6.25rem)] leading-none tracking-[-0.01em] text-[var(--text-primary)]"
             >
-              M
+              
             </motion.span>
 
             <div className="mt-5 w-28 sm:w-36 h-px bg-[var(--border-subtle)] overflow-hidden">
