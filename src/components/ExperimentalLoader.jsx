@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 
 /**
- * Lightweight experimental geometric intro loader.
- * Plays briefly once on initial site visit and transitions out cleanly
- * without blocking or re-triggering on route or UI interactions.
+ * Minimal monochrome initial-visit loader.
+ * Plays once per browser session, inherits the active theme immediately,
+ * and fades out cleanly without shifting page layout.
  */
 export default function ExperimentalLoader() {
   const shouldReduceMotion = useReducedMotion()
@@ -20,17 +20,42 @@ export default function ExperimentalLoader() {
   useEffect(() => {
     if (!isVisible) return
 
-    const duration = shouldReduceMotion ? 220 : 820
-    const timer = setTimeout(() => {
+    let done = false
+    let timer = null
+
+    const dismiss = () => {
+      if (done) return
+      done = true
       setIsVisible(false)
       try {
         sessionStorage.setItem('manu_portfolio_loaded', '1')
       } catch {
         // Ignore storage restrictions
       }
-    }, duration)
+    }
 
-    return () => clearTimeout(timer)
+    const minDuration = shouldReduceMotion ? 160 : 620
+    const startTime = performance.now()
+
+    const scheduleDismiss = () => {
+      if (timer) clearTimeout(timer)
+      const elapsed = performance.now() - startTime
+      const remaining = Math.max(0, minDuration - elapsed)
+      timer = setTimeout(dismiss, remaining)
+    }
+
+    if (document.readyState === 'complete') {
+      scheduleDismiss()
+    } else {
+      window.addEventListener('load', scheduleDismiss, { once: true })
+      // Safety fallback in case an external resource (e.g. font CDN) stalls
+      timer = setTimeout(dismiss, shouldReduceMotion ? 220 : 1200)
+    }
+
+    return () => {
+      window.removeEventListener('load', scheduleDismiss)
+      if (timer) clearTimeout(timer)
+    }
   }, [isVisible, shouldReduceMotion])
 
   return (
@@ -40,60 +65,52 @@ export default function ExperimentalLoader() {
           aria-hidden="true"
           initial={{ opacity: 1 }}
           exit={{
-            y: shouldReduceMotion ? 0 : '-100%',
-            opacity: shouldReduceMotion ? 0 : 1,
+            opacity: 0,
             transition: {
-              duration: shouldReduceMotion ? 0.18 : 0.55,
-              ease: [0.76, 0, 0.24, 1],
+              duration: shouldReduceMotion ? 0.12 : 0.28,
+              ease: 'easeOut',
             },
           }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black overflow-hidden select-none pointer-events-none"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-hidden select-none pointer-events-none"
         >
-          {/* Layered abstract geometric collage shapes */}
-          <div className="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
-            {/* Electric Lime circle */}
-            <motion.div
-              initial={shouldReduceMotion ? { scale: 1 } : { scale: 0.4, x: -30, y: -20, rotate: -25 }}
-              animate={{ scale: 1, x: -24, y: -18, rotate: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute w-20 h-20 rounded-full bg-[#C7F36B]"
-            />
-
-            {/* Hot Pink tilted block */}
-            <motion.div
-              initial={shouldReduceMotion ? { scale: 1 } : { scale: 0.4, x: 32, y: -16, rotate: 35 }}
-              animate={{ scale: 1, x: 26, y: -12, rotate: 14 }}
-              transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute w-18 h-24 rounded-[18px] bg-[#FF5C9A]"
-            />
-
-            {/* Creative Purple diamond */}
-            <motion.div
-              initial={shouldReduceMotion ? { scale: 1 } : { scale: 0.4, x: -16, y: 28, rotate: 0 }}
-              animate={{ scale: 1, x: -14, y: 24, rotate: 45 }}
-              transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute w-16 h-16 rounded-[10px] bg-[#8B6BFF]"
-            />
-
-            {/* Vibrant Magenta pill */}
-            <motion.div
-              initial={shouldReduceMotion ? { scale: 1 } : { scale: 0.4, x: 24, y: 26, rotate: -20 }}
-              animate={{ scale: 1, x: 22, y: 22, rotate: -8 }}
-              transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute w-20 h-11 rounded-full bg-[#E94ACB]"
-            />
-
-            {/* Crisp Charcoal Center Monogram Mark */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.35, delay: 0.12 }}
-              className="relative z-10 w-16 h-16 rounded-2xl bg-[#171719] border-2 border-[#F5F2ED] flex items-center justify-center"
+          <div className="flex flex-col items-center justify-center px-6">
+            <motion.span
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.28,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="font-display font-normal uppercase text-[clamp(4.25rem,12vw,6.25rem)] leading-none tracking-[-0.01em] text-[var(--text-primary)]"
             >
-              <span className="font-display font-normal text-2xl tracking-wider text-[var(--text-strong)]">
-                MA
-              </span>
-            </motion.div>
+              M
+            </motion.span>
+
+            <div className="mt-5 w-28 sm:w-36 h-px bg-[var(--border-subtle)] overflow-hidden">
+              <motion.div
+                initial={{ scaleX: shouldReduceMotion ? 1 : 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.54,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ transformOrigin: 'left center' }}
+                className="w-full h-full bg-[var(--text-primary)]"
+              />
+            </div>
+
+            <motion.span
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.25,
+                delay: shouldReduceMotion ? 0 : 0.08,
+                ease: 'easeOut',
+              }}
+              className="mt-3.5 font-mono text-[10px] sm:text-[11px] font-normal uppercase tracking-[0.26em] text-[var(--text-secondary)] pl-[0.26em]"
+            >
+              LOADING
+            </motion.span>
           </div>
         </motion.div>
       )}
