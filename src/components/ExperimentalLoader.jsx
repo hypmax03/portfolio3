@@ -90,7 +90,7 @@ export default function ExperimentalLoader() {
               transition={{ duration: 0.35, delay: 0.12 }}
               className="relative z-10 w-16 h-16 rounded-2xl bg-[#171719] border-2 border-[#F5F2ED] flex items-center justify-center"
             >
-              <span className="font-display font-normal text-2xl tracking-wider text-[#F5F2ED]">
+              <span className="font-display font-normal text-2xl tracking-wider text-[var(--text-strong)]">
                 MA
               </span>
             </motion.div>

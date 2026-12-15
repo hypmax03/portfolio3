@@ -80,13 +80,13 @@ function SuitBackPattern({ suit }) {
             <path
               d="M12 2 L22 12 L12 22 L2 12 Z"
               fill="none"
-              stroke="#FFFFFF"
+              stroke="var(--playing-card-pattern)"
               strokeWidth="0.7"
             />
             <path
               d="M12 6.5 C10.3 8.9 7.8 10.9 7.8 13.1 C7.8 14.5 8.9 15.6 10.2 15.6 C10.9 15.6 11.5 15.3 11.8 14.8 L11 17.5 H13 L12.2 14.8 C12.5 15.3 13.1 15.6 13.8 15.6 C15.1 15.6 16.2 14.5 16.2 13.1 C16.2 10.9 13.7 8.9 12 6.5 Z"
               fill="none"
-              stroke="#FFFFFF"
+              stroke="var(--playing-card-pattern)"
               strokeWidth="0.7"
             />
           </pattern>
@@ -94,11 +94,11 @@ function SuitBackPattern({ suit }) {
 
         {suit === 'club' && (
           <pattern id={patternId} width="24" height="24" patternUnits="userSpaceOnUse">
-            <circle cx="12" cy="12" r="9.5" fill="none" stroke="#FFFFFF" strokeWidth="0.65" />
-            <circle cx="12" cy="8.5" r="2.1" fill="none" stroke="#FFFFFF" strokeWidth="0.7" />
-            <circle cx="9.2" cy="13" r="2.1" fill="none" stroke="#FFFFFF" strokeWidth="0.7" />
-            <circle cx="14.8" cy="13" r="2.1" fill="none" stroke="#FFFFFF" strokeWidth="0.7" />
-            <path d="M11 16.8 H13" stroke="#FFFFFF" strokeWidth="0.7" />
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--playing-card-pattern)" strokeWidth="0.65" />
+            <circle cx="12" cy="8.5" r="2.1" fill="none" stroke="var(--playing-card-pattern)" strokeWidth="0.7" />
+            <circle cx="9.2" cy="13" r="2.1" fill="none" stroke="var(--playing-card-pattern)" strokeWidth="0.7" />
+            <circle cx="14.8" cy="13" r="2.1" fill="none" stroke="var(--playing-card-pattern)" strokeWidth="0.7" />
+            <path d="M11 16.8 H13" stroke="var(--playing-card-pattern)" strokeWidth="0.7" />
           </pattern>
         )}
 
@@ -107,13 +107,13 @@ function SuitBackPattern({ suit }) {
             <path
               d="M0 12 Q6 6 12 12 T24 12 M12 0 Q18 6 12 12 T12 24"
               fill="none"
-              stroke="#FFFFFF"
+              stroke="var(--playing-card-pattern)"
               strokeWidth="0.65"
             />
             <path
               d="M12 16.2 S8 13.4 8 10.6 C8 9.2 9.1 8.2 10.4 8.2 C11.2 8.2 11.7 8.6 12 9.2 C12.3 8.6 12.8 8.2 13.6 8.2 C14.9 8.2 16 9.2 16 10.6 C16 13.4 12 16.2 12 16.2 Z"
               fill="none"
-              stroke="#FFFFFF"
+              stroke="var(--playing-card-pattern)"
               strokeWidth="0.7"
             />
           </pattern>
@@ -124,16 +124,16 @@ function SuitBackPattern({ suit }) {
             <path
               d="M11 1 L21 11 L11 21 L1 11 Z"
               fill="none"
-              stroke="#FFFFFF"
+              stroke="var(--playing-card-pattern)"
               strokeWidth="0.65"
             />
             <path
               d="M11 5.5 L16.5 11 L11 16.5 L5.5 11 Z"
               fill="none"
-              stroke="#FFFFFF"
+              stroke="var(--playing-card-pattern)"
               strokeWidth="0.7"
             />
-            <circle cx="11" cy="11" r="1" fill="#FFFFFF" />
+            <circle cx="11" cy="11" r="1" fill="var(--playing-card-pattern)" />
           </pattern>
         )}
       </defs>
@@ -150,22 +150,22 @@ function SuitBackPattern({ suit }) {
  */
 export function CardFrontContent({ card }) {
   return (
-    <div className="relative h-full w-full flex flex-col justify-between p-5 bg-[#070707] text-[#FFFFFF] select-none">
+    <div className="relative h-full w-full flex flex-col justify-between p-5 bg-[var(--surface-playing-card)] text-[var(--text-primary)] select-none transition-colors duration-300">
       {/* Top-Left Suit */}
       <div className="flex items-start justify-start">
         <SuitIcon
           suit={card.suit}
-          className="w-11 h-11 sm:w-12 sm:h-12 xl:w-[54px] xl:h-[54px] shrink-0 text-[#FFFFFF]"
+          className="w-11 h-11 sm:w-12 sm:h-12 xl:w-[54px] xl:h-[54px] shrink-0 text-[var(--text-primary)]"
         />
       </div>
 
       {/* Clean Uncluttered Center — Existing Text as Primary Visual Highlight */}
       <div className="my-auto px-2 text-center">
-        <h3 className="font-sans font-semibold text-[clamp(1.15rem,1.4vw,1.35rem)] leading-[1.15] tracking-[-0.02em] text-[#FFFFFF]">
+        <h3 className="font-sans font-semibold text-[clamp(1.15rem,1.4vw,1.35rem)] leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)]">
           {card.title}
         </h3>
         {card.subtitle && (
-          <p className="mt-3 font-sans text-xs sm:text-[13px] font-normal leading-relaxed text-[#B3B3B3]">
+          <p className="mt-3 font-sans text-xs sm:text-[13px] font-normal leading-relaxed text-[var(--text-secondary)]">
             {card.subtitle}
           </p>
         )}
@@ -175,7 +175,7 @@ export function CardFrontContent({ card }) {
       <div className="flex items-end justify-end">
         <SuitIcon
           suit={card.suit}
-          className="w-11 h-11 sm:w-12 sm:h-12 xl:w-[54px] xl:h-[54px] shrink-0 text-[#FFFFFF] rotate-180"
+          className="w-11 h-11 sm:w-12 sm:h-12 xl:w-[54px] xl:h-[54px] shrink-0 text-[var(--text-primary)] rotate-180"
         />
       </div>
     </div>
@@ -188,38 +188,50 @@ export function CardFrontContent({ card }) {
  */
 export function CardBackContent({ card }) {
   return (
-    <div className="relative h-full w-full flex flex-col justify-between p-5 bg-[#070707] text-[#FFFFFF] select-none">
+    <div className="relative h-full w-full flex flex-col justify-between p-5 bg-[var(--surface-playing-card)] text-[var(--text-primary)] select-none transition-colors duration-300">
       {/* Traditional symmetrical geometric pattern matching card suit */}
       <SuitBackPattern suit={card.suit} />
 
       {/* Delicate inner decorative border */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-2.5 rounded-[11px] border border-white/25"
+        style={{ borderColor: 'var(--playing-card-inner)' }}
+        className="pointer-events-none absolute inset-2.5 rounded-[11px] border"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-3.5 rounded-[8px] border border-white/10"
+        style={{ borderColor: 'var(--playing-card-inner-soft)' }}
+        className="pointer-events-none absolute inset-3.5 rounded-[8px] border"
       />
 
       {/* Top-Left Corner Suit */}
       <div className="relative z-10 flex items-start justify-start pl-0.5 pt-0.5">
         <SuitIcon
           suit={card.suit}
-          className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 text-white/85"
+          style={{ color: 'var(--playing-card-suit-back)' }}
+          className="w-7 h-7 sm:w-8 sm:h-8 shrink-0"
         />
       </div>
 
       {/* Central Readable Content Panel */}
-      <div className="relative z-10 my-auto mx-1.5 rounded-[10px] bg-[#070707]/90 border border-white/15 px-3.5 py-3.5 text-center">
-        <h3 className="font-sans font-semibold text-[16px] sm:text-[17px] leading-[1.18] tracking-[-0.015em] text-[#FFFFFF]">
+      <div
+        style={{
+          backgroundColor: 'var(--playing-card-back-panel)',
+          borderColor: 'var(--playing-card-inner)',
+        }}
+        className="relative z-10 my-auto mx-1.5 rounded-[10px] border px-3.5 py-3.5 text-center"
+      >
+        <h3 className="font-sans font-semibold text-[16px] sm:text-[17px] leading-[1.18] tracking-[-0.015em] text-[var(--text-primary)]">
           {card.title}
         </h3>
-        <p className="mt-2 font-sans text-[12px] sm:text-[12.5px] font-normal leading-relaxed text-[#E5E5E5]">
+        <p className="mt-2 font-sans text-[12px] sm:text-[12.5px] font-normal leading-relaxed text-[var(--text-subtle)]">
           {card.description}
         </p>
         {card.subtitle && (
-          <p className="mt-2.5 pt-2.5 border-t border-white/12 font-sans text-[11px] font-normal text-[#A3A3A3]">
+          <p
+            style={{ borderColor: 'var(--playing-card-inner-soft)' }}
+            className="mt-2.5 pt-2.5 border-t font-sans text-[11px] font-normal text-[var(--text-secondary)]"
+          >
             {card.subtitle}
           </p>
         )}
@@ -229,7 +241,8 @@ export function CardBackContent({ card }) {
       <div className="relative z-10 flex items-end justify-end pr-0.5 pb-0.5">
         <SuitIcon
           suit={card.suit}
-          className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 text-white/85 rotate-180"
+          style={{ color: 'var(--playing-card-suit-back)' }}
+          className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rotate-180"
         />
       </div>
     </div>

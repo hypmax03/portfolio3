@@ -18,6 +18,12 @@ const LinkedinIcon = ({ className = 'w-10 h-10' }) => (
   </svg>
 )
 
+const InstagramIcon = ({ className = 'w-10 h-10' }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+  </svg>
+)
+
 const NOTE_LINES = [
   'Hey, glad you made it here.',
   'I enjoy turning ideas into things people can use.',
@@ -31,7 +37,7 @@ const SOCIAL_TILES = [
     href: 'mailto:manuanandam@gmail.com',
     icon: Mail,
     ariaLabel: 'Send email to manuanandam@gmail.com',
-    baseRotate: -7,
+    baseRotate: -8,
     hoverRotate: -2,
     yOffset: 6,
     zIndex: 10,
@@ -41,7 +47,7 @@ const SOCIAL_TILES = [
     name: 'LinkedIn',
     href: 'https://linkedin.com',
     icon: LinkedinIcon,
-    ariaLabel: 'Open LinkedIn',
+    ariaLabel: 'Open LinkedIn profile',
     baseRotate: 3,
     hoverRotate: 0,
     yOffset: -6,
@@ -53,10 +59,21 @@ const SOCIAL_TILES = [
     href: 'https://github.com/hypmax03',
     icon: GithubIcon,
     ariaLabel: 'Open GitHub profile',
-    baseRotate: 8,
-    hoverRotate: 3,
-    yOffset: 8,
+    baseRotate: -4,
+    hoverRotate: 1,
+    yOffset: 4,
     zIndex: 30,
+    external: true,
+  },
+  {
+    name: 'Instagram',
+    href: 'https://instagram.com/manu_x03',
+    icon: InstagramIcon,
+    ariaLabel: 'Open Instagram profile @manu_x03',
+    baseRotate: 8,
+    hoverRotate: 2,
+    yOffset: -2,
+    zIndex: 40,
     external: true,
   },
 ]
@@ -74,7 +91,7 @@ export default function Footer() {
         const now = new Date()
         const formatted = now.toLocaleTimeString('en-US', {
           timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
+          hour: 'numeric',
           minute: '2-digit',
           hour12: true,
         })
@@ -93,54 +110,64 @@ export default function Footer() {
     <footer
       id="contact"
       ref={footerRef}
-      className="relative w-full bg-transparent text-[#FFFFFF] overflow-x-clip pt-4 sm:pt-6 pb-20 sm:pb-24 selection:bg-[#FFFFFF] selection:text-[#000000]"
+      className="relative w-full bg-transparent text-[var(--text-primary)] overflow-x-clip pt-6 pb-10 md:pt-6 md:pb-12 selection:bg-[var(--text-primary)] selection:text-[var(--bg-canvas)]"
     >
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        {/* Top Metadata Area */}
-        <div className="flex flex-col sm:flex-row sm:justify-end mb-8 sm:mb-10">
-          <div className="flex flex-col items-start sm:items-end text-left sm:text-right">
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A3A3A3]">
+        {/* Compact LET'S TALK. / HAVE AN IDEA? Contact Anchor Area */}
+        <div
+          id="lets-talk"
+          className="scroll-mt-24 max-w-2xl mx-auto text-center mb-10 md:mb-12"
+        >
+          <span className="type-eyebrow text-[var(--text-secondary)] block">
+            HAVE AN IDEA?
+          </span>
+
+          <h2 className="mt-3.5 md:mt-3 type-section-heading uppercase text-[var(--text-primary)]">
+            LET&apos;S TALK.
+          </h2>
+
+          <div className="mt-5 md:mt-4 flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1.5 font-mono">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[var(--text-secondary)]">
               CURRENTLY
             </span>
-            <span className="mt-1.5 font-sans text-sm text-[#FFFFFF]">
+            <span className="text-xs text-[var(--text-primary)]">
               {localTime ? `Kerala, India · ${localTime} IST` : 'Kerala, India'}
             </span>
           </div>
         </div>
 
-        {/* Central Note Card + Overlapping Oversized Social Tiles */}
+        {/* Central Tilted Note Card + 4 Overlapping Social Tiles */}
         <motion.div
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: shouldReduceMotion ? 0.2 : 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="relative max-w-[600px] mx-auto flex flex-col items-center pb-6 sm:pb-8"
+          className="relative max-w-[600px] mx-auto flex flex-col items-center pb-3 sm:pb-2"
         >
           {/* Slightly Rotated Monochrome Notebook Card */}
-          <div className="w-full rounded-[20px] sm:rounded-[24px] bg-[#111111] border border-[#292929] px-6 pt-7 pb-20 sm:px-10 sm:pt-9 sm:pb-24 -rotate-[0.75deg] sm:-rotate-[1.75deg]">
-            <div className="pb-4 border-b border-[#292929]">
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A3A3A3] block">
+          <div className="w-full rounded-[20px] sm:rounded-[24px] bg-[var(--surface-card)] border border-[var(--border-subtle)] px-5 pt-6 pb-20 sm:px-10 sm:pt-9 sm:pb-24 -rotate-[0.75deg] sm:-rotate-[1.75deg] transition-colors duration-300">
+            <div className="pb-4 border-b border-[var(--border-subtle)]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-secondary)] block">
                 A NOTE FROM MANUANAND
               </span>
             </div>
 
-            <div className="divide-y divide-[#292929]">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {NOTE_LINES.map((line) => (
                 <p
                   key={line}
-                  className="py-3.5 sm:py-4 font-sans text-[16px] sm:text-[20px] font-normal leading-snug tracking-[-0.015em] text-[#FFFFFF] border-b border-transparent last:border-b-0"
+                  className="py-4 font-sans text-[15.5px] sm:text-[20px] font-normal leading-snug tracking-[-0.015em] text-[var(--text-primary)] border-b border-transparent last:border-b-0"
                 >
                   {line}
                 </p>
               ))}
-              {/* Final ruled bottom line */}
-              <div aria-hidden="true" className="h-0 border-t border-[#292929]" />
+              <div aria-hidden="true" className="h-0 border-t border-[var(--border-subtle)]" />
             </div>
           </div>
 
-          {/* Overlapping Rounded-Square Monochrome Social Tiles */}
+          {/* 4 Overlapping Rounded-Square Social Tiles (Email, LinkedIn, GitHub, Instagram) */}
           <nav
             aria-label="Social Links"
-            className="relative z-20 -mt-12 sm:-mt-16 flex items-center justify-center"
+            className="relative z-20 -mt-10 sm:-mt-16 flex items-center justify-center"
           >
             {SOCIAL_TILES.map((tile) => {
               const Icon = tile.icon
@@ -149,7 +176,7 @@ export default function Footer() {
                   key={tile.name}
                   href={tile.href}
                   target={tile.external ? '_blank' : undefined}
-                  rel={tile.external ? 'noreferrer' : undefined}
+                  rel={tile.external ? 'noopener noreferrer' : undefined}
                   aria-label={tile.ariaLabel}
                   initial={false}
                   style={{
@@ -164,15 +191,15 @@ export default function Footer() {
                           y: tile.yOffset - 10,
                           rotate: tile.hoverRotate,
                           scale: 1.04,
-                          zIndex: 40,
+                          zIndex: 50,
                         }
                   }
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                  className="-mx-2 sm:-mx-3 w-[88px] h-[88px] sm:w-[116px] sm:h-[116px] lg:w-[128px] lg:h-[128px] rounded-[22px] sm:rounded-[28px] bg-[#000000] border-[1.5px] border-[#FFFFFF] text-[#FFFFFF] hover:bg-[#111111] flex items-center justify-center transition-colors duration-200 focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-[#FFFFFF] focus-visible:outline-offset-4"
+                  className="-mx-1 min-[375px]:-mx-1.5 sm:-mx-2.5 w-[68px] h-[68px] min-[375px]:w-[76px] min-[375px]:h-[76px] sm:w-[108px] sm:h-[108px] lg:w-[118px] lg:h-[118px] rounded-[18px] sm:rounded-[26px] bg-[var(--surface-card-pure)] border-[1.5px] border-[var(--text-primary)] text-[var(--text-primary)] hover:bg-[var(--surface-card)] flex items-center justify-center transition-colors duration-200 focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-[var(--text-primary)] focus-visible:outline-offset-4"
                 >
                   <Icon
-                    className="w-9 h-9 sm:w-12 sm:h-12 text-[#FFFFFF]"
+                    className="w-7 h-7 min-[375px]:w-8 min-[375px]:h-8 sm:w-11 sm:h-11 text-[var(--text-primary)]"
                     strokeWidth={1.65}
                   />
                 </motion.a>

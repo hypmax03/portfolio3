@@ -70,7 +70,7 @@ function getNeighborSpreadX(index, focusIndex, isMobile) {
   return dir * 2
 }
 
-export default function ToolDock() {
+export default function ToolDock({ isDark = true }) {
   const shouldReduceMotion = useReducedMotion()
   const panelId = useId()
 
@@ -367,140 +367,52 @@ export default function ToolDock() {
 
   const selectedTech = selectedIndex !== null ? TECH_STACK[selectedIndex] : null
 
+  // Mobile 2-row geometry: exact 7 + 6 split preserving item order with zero horizontal scroll
+  const mobileGap = env.containerWidth >= 380 ? 8 : env.containerWidth >= 340 ? 6 : 5
+  const mobileTile = Math.floor(
+    Math.min(54, Math.max(35, (env.containerWidth - mobileGap * 6) / 7))
+  )
+  const mobileLogoPx = Math.round(mobileTile * 0.56)
+  const mobileRows = [TECH_STACK.slice(0, 7), TECH_STACK.slice(7)]
+
   return (
     <div ref={dockFrameRef} className="relative w-full select-none">
-      {/* Scrollable wrapper when viewport is narrower than the dock; centered on desktop */}
-      <div
-        ref={scrollContainerRef}
-        style={
-          horizontalOverflowNeeded
-            ? {
-                maskImage:
-                  'linear-gradient(to right, transparent 0px, black 26px, black calc(100% - 26px), transparent 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to right, transparent 0px, black 26px, black calc(100% - 26px), transparent 100%)',
-              }
-            : undefined
-        }
-        className={`relative w-full ${
-          horizontalOverflowNeeded
-            ? 'overflow-x-auto no-scrollbar touch-pan-y'
-            : 'overflow-visible'
-        }`}
-      >
+      {isMobile ? (
         <div
-          className={`flex items-end ${
-            horizontalOverflowNeeded ? 'justify-start px-7 min-w-max' : 'justify-center px-6'
-          } ${isMobile ? 'pt-3 pb-5' : 'pt-8 pb-7 sm:pt-10 sm:pb-8'}`}
+          role="toolbar"
+          aria-label="Technologies dock"
+          className="flex flex-col items-center pt-3 pb-2"
+          style={{ rowGap: mobileGap + 2 }}
         >
-          {/* Dock track with subtle collective idle float */}
-          <motion.div
-            ref={dockTrackRef}
-            role="toolbar"
-            aria-label="Technologies dock"
-            onPointerMove={handleTrackPointerMove}
-            onPointerLeave={() => canHover && setHoveredInfo(null)}
-            animate={idleShouldFloat ? { y: [0, -3.5, 0] } : { y: 0 }}
-            transition={
-              idleShouldFloat
-                ? { duration: 5.6, repeat: Infinity, ease: 'easeInOut' }
-                : { duration: 0.28, ease: 'easeOut' }
-            }
-            className={`relative flex items-end ${isMobile ? 'pt-4' : 'pt-12 sm:pt-14'}`}
-          >
-            {/* Single smooth floating tooltip above active hovered icon */}
-            <AnimatePresence>
-              {showFloatingTooltip && (
-                <motion.div
-                  key="dock-tooltip"
-                  role="tooltip"
-                  initial={
-                    shouldReduceMotion
-                      ? { opacity: 1, x: hoveredInfo.x, y: hoveredInfo.y }
-                      : { opacity: 0, scale: 0.92, x: hoveredInfo.x, y: hoveredInfo.y + 6 }
-                  }
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    x: hoveredInfo.x,
-                    y: hoveredInfo.y,
-                  }}
-                  exit={
-                    shouldReduceMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.94, y: hoveredInfo.y + 4 }
-                  }
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0.12 }
-                      : {
-                          x: { type: 'spring', stiffness: 420, damping: 32, mass: 0.7 },
-                          y: { type: 'spring', stiffness: 420, damping: 32, mass: 0.7 },
-                          opacity: { duration: 0.16, ease: 'easeOut' },
-                          scale: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
-                        }
-                  }
-                  style={{ left: 0, top: 0 }}
-                  className="pointer-events-none absolute z-50"
-                >
-                  <div className="-translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-[#292929] bg-[#000000] px-2.5 py-1 text-xs font-medium tracking-tight text-[#FFFFFF]">
-                    {TECH_STACK[hoveredIndex].name}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+          {mobileRows.map((row, rowIdx) => (
+            <div
+              key={rowIdx}
+              className="flex items-center justify-center"
+              style={{ columnGap: mobileGap }}
+            >
+              {row.map((tech, itemIdx) => {
+                const idx = rowIdx === 0 ? itemIdx : 7 + itemIdx
+                const isSelected = selectedIndex === idx
+                const useEntranceAnim = !skipEntrance && !shouldReduceMotion
 
-            {TECH_STACK.map((tech, idx) => {
-              const isHovered = canHover && hoveredIndex === idx
-              const isSelected = selectedIndex === idx
-              const isActive = isHovered || isSelected
-
-              const archY = getArchY(idx, TECH_STACK.length, archHeight)
-              const spreadX = getNeighborSpreadX(idx, focusIndex, isMobile)
-              const tileY = isActive ? archY + activeLift : archY
-              const tileScale = isActive ? activeScale : 1
-
-              const distFromCenter = Math.abs(idx - (TECH_STACK.length - 1) / 2)
-              const restingZ = Math.round(25 - distFromCenter)
-              const tileZ = isHovered ? 45 : isSelected ? 40 : restingZ
-
-              const enterFromX = idx % 2 === 0 ? -42 : 42
-              const useEntranceAnim = !skipEntrance && !shouldReduceMotion
-
-              return (
-                <div
-                  key={tech.id}
-                  ref={(el) => {
-                    slotRefs.current[idx] = el
-                  }}
-                  style={{
-                    width: tileSize,
-                    height: tileSize,
-                    marginLeft: idx === 0 ? 0 : -overlap,
-                    zIndex: tileZ,
-                  }}
-                  className="relative shrink-0"
-                >
-                  {/* Layer 1: One-time alternating entrance animation */}
+                return (
                   <motion.div
+                    key={tech.id}
                     initial={
-                      useEntranceAnim
-                        ? { x: enterFromX, y: 14, opacity: 0, scale: 0.88 }
-                        : false
+                      useEntranceAnim ? { y: 10, opacity: 0, scale: 0.92 } : false
                     }
                     animate={
                       !useEntranceAnim || entranceStarted
-                        ? { x: 0, y: 0, opacity: 1, scale: 1 }
-                        : { x: enterFromX, y: 14, opacity: 0, scale: 0.88 }
+                        ? { y: 0, opacity: 1, scale: 1 }
+                        : { y: 10, opacity: 0, scale: 0.92 }
                     }
                     transition={
                       useEntranceAnim
                         ? {
                             type: 'spring',
-                            stiffness: 240,
+                            stiffness: 260,
                             damping: 22,
-                            mass: 0.85,
-                            delay: entranceStarted ? idx * 0.032 : 0,
+                            delay: entranceStarted ? idx * 0.025 : 0,
                           }
                         : { duration: 0 }
                     }
@@ -509,61 +421,242 @@ export default function ToolDock() {
                         setEntranceDone(true)
                       }
                     }}
-                    className="w-full h-full"
+                    style={{ width: mobileTile, height: mobileTile }}
+                    className="shrink-0"
                   >
-                    {/* Layer 2: Continuous curved arch, hover magnification, and neighbor displacement */}
-                    <motion.div
-                      animate={{
-                        x: spreadX,
-                        y: tileY,
-                        scale: tileScale,
+                    <button
+                      ref={(el) => {
+                        tileButtonRefs.current[idx] = el
                       }}
-                      transition={
-                        shouldReduceMotion
-                          ? { duration: 0 }
-                          : isActive
-                            ? { type: 'spring', stiffness: 320, damping: 26, mass: 0.8 }
-                            : { type: 'spring', stiffness: 260, damping: 21, mass: 0.85 }
-                      }
-                      style={{ transformOrigin: 'center bottom' }}
-                      className="w-full h-full"
+                      type="button"
+                      aria-label={tech.name}
+                      aria-expanded={isSelected}
+                      aria-controls={isSelected ? panelId : undefined}
+                      onClick={() => handleTileSelect(idx)}
+                      onKeyDown={(e) => handleTileKeyDown(e, idx)}
+                      style={{ width: mobileTile, height: mobileTile }}
+                      className={`relative flex items-center justify-center rounded-[12px] border cursor-pointer transition-colors duration-200 focus-visible:!outline focus-visible:!outline-1 focus-visible:!outline-[var(--text-primary)] focus-visible:!outline-offset-2 ${
+                        isSelected
+                          ? 'bg-[var(--surface-card)] border-[var(--border-hover)]'
+                          : 'bg-[var(--surface-card-pure)] border-[var(--border-subtle)]'
+                      }`}
                     >
-                      <button
-                        ref={(el) => {
-                          tileButtonRefs.current[idx] = el
-                        }}
-                        type="button"
-                        aria-label={tech.name}
-                        aria-expanded={isSelected}
-                        aria-controls={isSelected ? panelId : undefined}
-                        onClick={() => handleTileSelect(idx)}
-                        onKeyDown={(e) => handleTileKeyDown(e, idx)}
-                        style={{
-                          minInlineSize: tileSize,
-                          minBlockSize: tileSize,
-                        }}
-                        className={`relative flex items-center justify-center w-full h-full rounded-[16px] border cursor-pointer transition-colors duration-300 ease-out focus-visible:!outline focus-visible:!outline-1 focus-visible:!outline-white focus-visible:!outline-offset-2 ${
-                          isActive
-                            ? 'bg-[#111111] border-[#404040]'
-                            : 'bg-[#000000] border-[#292929]'
-                        }`}
+                      <span
+                        style={{ width: mobileLogoPx, height: mobileLogoPx }}
+                        className="inline-flex items-center justify-center shrink-0"
                       >
                         <TechLogo
                           tech={tech}
-                          active={isActive}
-                          className={
-                            isMobile ? 'w-[32px] h-[32px]' : isTablet ? 'w-[35px] h-[35px]' : 'w-[39px] h-[39px]'
-                          }
+                          active={isSelected}
+                          isDark={isDark}
+                          className="w-full h-full"
                         />
-                      </button>
-                    </motion.div>
+                      </span>
+                    </button>
                   </motion.div>
-                </div>
-              )
-            })}
-          </motion.div>
+                )
+              })}
+            </div>
+          ))}
         </div>
-      </div>
+      ) : (
+        /* Tablet & Desktop: Scrollable wrapper when narrower than dock; centered curved dock on desktop */
+        <div
+          ref={scrollContainerRef}
+          style={
+            horizontalOverflowNeeded
+              ? {
+                  maskImage:
+                    'linear-gradient(to right, transparent 0px, black 26px, black calc(100% - 26px), transparent 100%)',
+                  WebkitMaskImage:
+                    'linear-gradient(to right, transparent 0px, black 26px, black calc(100% - 26px), transparent 100%)',
+                }
+              : undefined
+          }
+          className={`relative w-full ${
+            horizontalOverflowNeeded
+              ? 'overflow-x-auto no-scrollbar touch-pan-y'
+              : 'overflow-visible'
+          }`}
+        >
+          <div
+            className={`flex items-end ${
+              horizontalOverflowNeeded ? 'justify-start px-7 min-w-max' : 'justify-center px-6'
+            } pt-8 pb-7 sm:pt-10 sm:pb-8`}
+          >
+            {/* Dock track with subtle collective idle float */}
+            <motion.div
+              ref={dockTrackRef}
+              role="toolbar"
+              aria-label="Technologies dock"
+              onPointerMove={handleTrackPointerMove}
+              onPointerLeave={() => canHover && setHoveredInfo(null)}
+              animate={idleShouldFloat ? { y: [0, -3.5, 0] } : { y: 0 }}
+              transition={
+                idleShouldFloat
+                  ? { duration: 5.6, repeat: Infinity, ease: 'easeInOut' }
+                  : { duration: 0.28, ease: 'easeOut' }
+              }
+              className="relative flex items-end pt-12 sm:pt-14"
+            >
+              {/* Single smooth floating tooltip above active hovered icon */}
+              <AnimatePresence>
+                {showFloatingTooltip && (
+                  <motion.div
+                    key="dock-tooltip"
+                    role="tooltip"
+                    initial={
+                      shouldReduceMotion
+                        ? { opacity: 1, x: hoveredInfo.x, y: hoveredInfo.y }
+                        : { opacity: 0, scale: 0.92, x: hoveredInfo.x, y: hoveredInfo.y + 6 }
+                    }
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      x: hoveredInfo.x,
+                      y: hoveredInfo.y,
+                    }}
+                    exit={
+                      shouldReduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.94, y: hoveredInfo.y + 4 }
+                    }
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0.12 }
+                        : {
+                            x: { type: 'spring', stiffness: 420, damping: 32, mass: 0.7 },
+                            y: { type: 'spring', stiffness: 420, damping: 32, mass: 0.7 },
+                            opacity: { duration: 0.16, ease: 'easeOut' },
+                            scale: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
+                          }
+                    }
+                    style={{ left: 0, top: 0 }}
+                    className="pointer-events-none absolute z-50"
+                  >
+                    <div className="-translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card-pure)] px-2.5 py-1 text-xs font-medium tracking-tight text-[var(--text-primary)]">
+                      {TECH_STACK[hoveredIndex].name}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {TECH_STACK.map((tech, idx) => {
+                const isHovered = canHover && hoveredIndex === idx
+                const isSelected = selectedIndex === idx
+                const isActive = isHovered || isSelected
+
+                const archY = getArchY(idx, TECH_STACK.length, archHeight)
+                const spreadX = getNeighborSpreadX(idx, focusIndex, isMobile)
+                const tileY = isActive ? archY + activeLift : archY
+                const tileScale = isActive ? activeScale : 1
+
+                const distFromCenter = Math.abs(idx - (TECH_STACK.length - 1) / 2)
+                const restingZ = Math.round(25 - distFromCenter)
+                const tileZ = isHovered ? 45 : isSelected ? 40 : restingZ
+
+                const enterFromX = idx % 2 === 0 ? -42 : 42
+                const useEntranceAnim = !skipEntrance && !shouldReduceMotion
+
+                return (
+                  <div
+                    key={tech.id}
+                    ref={(el) => {
+                      slotRefs.current[idx] = el
+                    }}
+                    style={{
+                      width: tileSize,
+                      height: tileSize,
+                      marginLeft: idx === 0 ? 0 : -overlap,
+                      zIndex: tileZ,
+                    }}
+                    className="relative shrink-0"
+                  >
+                    {/* Layer 1: One-time alternating entrance animation */}
+                    <motion.div
+                      initial={
+                        useEntranceAnim
+                          ? { x: enterFromX, y: 14, opacity: 0, scale: 0.88 }
+                          : false
+                      }
+                      animate={
+                        !useEntranceAnim || entranceStarted
+                          ? { x: 0, y: 0, opacity: 1, scale: 1 }
+                          : { x: enterFromX, y: 14, opacity: 0, scale: 0.88 }
+                      }
+                      transition={
+                        useEntranceAnim
+                          ? {
+                              type: 'spring',
+                              stiffness: 240,
+                              damping: 22,
+                              mass: 0.85,
+                              delay: entranceStarted ? idx * 0.032 : 0,
+                            }
+                          : { duration: 0 }
+                      }
+                      onAnimationComplete={() => {
+                        if (idx === TECH_STACK.length - 1 && entranceStarted && !entranceDone) {
+                          setEntranceDone(true)
+                        }
+                      }}
+                      className="w-full h-full"
+                    >
+                      {/* Layer 2: Continuous curved arch, hover magnification, and neighbor displacement */}
+                      <motion.div
+                        animate={{
+                          x: spreadX,
+                          y: tileY,
+                          scale: tileScale,
+                        }}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : isActive
+                              ? { type: 'spring', stiffness: 320, damping: 26, mass: 0.8 }
+                              : { type: 'spring', stiffness: 260, damping: 21, mass: 0.85 }
+                        }
+                        style={{ transformOrigin: 'center bottom' }}
+                        className="w-full h-full"
+                      >
+                        <button
+                          ref={(el) => {
+                            tileButtonRefs.current[idx] = el
+                          }}
+                          type="button"
+                          aria-label={tech.name}
+                          aria-expanded={isSelected}
+                          aria-controls={isSelected ? panelId : undefined}
+                          onClick={() => handleTileSelect(idx)}
+                          onKeyDown={(e) => handleTileKeyDown(e, idx)}
+                          style={{
+                            minInlineSize: tileSize,
+                            minBlockSize: tileSize,
+                          }}
+                          className={`relative flex items-center justify-center w-full h-full rounded-[16px] border cursor-pointer transition-colors duration-300 ease-out focus-visible:!outline focus-visible:!outline-1 focus-visible:!outline-[var(--text-primary)] focus-visible:!outline-offset-2 ${
+                            isActive
+                              ? 'bg-[var(--surface-card)] border-[var(--border-hover)]'
+                              : 'bg-[var(--surface-card-pure)] border-[var(--border-subtle)]'
+                          }`}
+                        >
+                          <TechLogo
+                            tech={tech}
+                            active={isActive}
+                            isDark={isDark}
+                            className={
+                              isTablet ? 'w-[35px] h-[35px]' : 'w-[39px] h-[39px]'
+                            }
+                          />
+                        </button>
+                      </motion.div>
+                    </motion.div>
+                  </div>
+                )
+              })}
+            </motion.div>
+          </div>
+        </div>
+      )}
 
       {/* Portal-mounted floating technology info panel (never clipped by overflow containers) */}
       {typeof document !== 'undefined' &&
@@ -613,17 +706,17 @@ export default function ToolDock() {
                     transformOrigin:
                       panelPos.placement === 'above' ? '50% 100%' : '50% 0%',
                   }}
-                  className="pointer-events-auto fixed w-max max-w-[min(calc(100vw-32px),300px)] rounded-xl border border-[#292929] bg-[#000000] px-4 py-3"
+                  className="pointer-events-auto fixed w-max max-w-[min(calc(100vw-32px),300px)] rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card-pure)] px-4 py-3"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#292929] bg-[#000000]">
-                      <TechLogo tech={selectedTech} active={true} className="w-5 h-5" />
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card-pure)]">
+                      <TechLogo tech={selectedTech} active={true} isDark={isDark} className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold tracking-tight text-[#FFFFFF]">
+                      <p className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                         {selectedTech.name}
                       </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#A3A3A3]">
+                      <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                         {selectedTech.description}
                       </p>
                     </div>

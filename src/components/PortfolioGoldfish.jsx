@@ -3,28 +3,48 @@ import PersimmonWaft from './PersimmonWaft'
 
 /**
  * Persistent portfolio-wide WebGL2 goldfish layer.
- * - Hidden and unmounted on mobile (< 768px) to avoid WebGL overhead.
+ * - Completely disabled and unmounted on mobile (< 768px): no canvas, animation,
+ *   event listeners, or reserved layout space.
  * - Mounted once across the portfolio on tablet/desktop so position never resets on scroll.
- * - Swims autonomously with zero cursor-following behaviour.
+ * - Preserves desktop 400px oranda goldfish and smooth cursor-following behaviour.
  */
 export default function PortfolioGoldfish() {
-  const [viewport, setViewport] = useState('mobile')
+  const [viewportInfo, setViewportInfo] = useState({
+    mounted: false,
+    viewport: 'mobile',
+    isCoarse: false,
+  })
 
   useEffect(() => {
+    const mqCoarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null
     const syncViewport = () => {
       const w = window.innerWidth
-      if (w < 768) setViewport('mobile')
-      else if (w < 1024) setViewport('tablet')
-      else setViewport('desktop')
+      let viewport = 'desktop'
+      if (w < 768) viewport = 'mobile'
+      else if (w < 1024) viewport = 'tablet'
+
+      setViewportInfo({
+        mounted: true,
+        viewport,
+        isCoarse: Boolean(mqCoarse?.matches),
+      })
     }
     syncViewport()
     window.addEventListener('resize', syncViewport)
-    return () => window.removeEventListener('resize', syncViewport)
+    mqCoarse?.addEventListener?.('change', syncViewport)
+    return () => {
+      window.removeEventListener('resize', syncViewport)
+      mqCoarse?.removeEventListener?.('change', syncViewport)
+    }
   }, [])
 
-  if (viewport === 'mobile') {
+  if (!viewportInfo.mounted || viewportInfo.viewport === 'mobile') {
     return null
   }
+
+  const { viewport, isCoarse } = viewportInfo
+  const targetPx = viewport === 'tablet' ? 280 : 400
+  const allowFollow = viewport === 'tablet' ? !isCoarse : true
 
   return (
     <div
@@ -35,10 +55,10 @@ export default function PortfolioGoldfish() {
         variant="oranda"
         background="transparent"
         bubbles={false}
-        targetPx={viewport === 'tablet' ? 280 : 400}
+        targetPx={targetPx}
         entranceDelay={1400}
         portfolioMode
-        follow={true}
+        follow={allowFollow}
         eagerness={8}
         speed={3}
         roam={8}

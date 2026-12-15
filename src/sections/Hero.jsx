@@ -6,24 +6,24 @@ const HEADLINE_LINES = [
     id: 'line-1',
     className: '',
     words: [
-      { text: 'I', step: 0, className: 'text-[#F5F2ED]' },
-      { text: 'make', step: 1, className: 'text-[#F5F2ED]' },
+      { text: 'I', step: 0, className: 'text-[var(--text-strong)]' },
+      { text: 'make', step: 1, className: 'text-[var(--text-strong)]' },
     ],
   },
   {
     id: 'line-2',
     className: '',
     words: [
-      { text: 'the', step: 2, className: 'text-[#A3A3A3]' },
-      { text: 'web', step: 3, className: 'text-[#FFFFFF]' },
+      { text: 'the', step: 2, className: 'text-[var(--text-secondary)]' },
+      { text: 'web', step: 3, className: 'text-[var(--text-primary)]' },
     ],
   },
   {
     id: 'line-3',
     className: 'tracking-[-0.02em]',
     words: [
-      { text: 'look', step: 4, className: 'text-[#F5F2ED]' },
-      { text: 'good.', step: 5, className: 'text-[#FFFFFF]' },
+      { text: 'look', step: 4, className: 'text-[var(--text-strong)]' },
+      { text: 'good.', step: 5, className: 'text-[var(--text-primary)]' },
     ],
   },
 ]
@@ -34,9 +34,9 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative w-full min-h-[100svh] flex flex-col justify-center bg-transparent text-[#F5F2ED] selection:bg-[#FFFFFF] selection:text-[#000000] overflow-x-clip z-10"
+      className="relative w-full md:min-h-[100svh] md:flex md:flex-col md:justify-center bg-transparent text-[var(--text-strong)] selection:bg-[var(--text-primary)] selection:text-[var(--bg-canvas)] overflow-x-clip z-10"
     >
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12 pt-24 sm:pt-28 pb-12 sm:pb-14">
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12 pt-24 pb-7 md:pt-28 md:pb-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
           {/* Existing Editorial Hero Content (strictly preserved) */}
           <div className="lg:col-span-7 flex flex-col items-center text-center lg:items-start lg:text-left">
@@ -49,10 +49,10 @@ export default function Hero() {
                 delay: shouldReduceMotion ? 0 : 0.06,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="inline-flex flex-wrap items-baseline justify-center lg:justify-start gap-x-2 font-sans text-[15px] sm:text-base lg:text-[18px] font-medium tracking-[0.01em] text-[#A3A3A3] mb-5 sm:mb-6 lg:mb-7"
+              className="inline-flex flex-wrap items-baseline justify-center lg:justify-start gap-x-2 font-sans text-[15px] sm:text-base lg:text-[18px] font-medium tracking-[0.01em] text-[var(--text-secondary)] mb-3.5 md:mb-6 lg:mb-7"
             >
               <span>Hello, I&apos;m</span>{' '}
-              <span className="font-sans text-3xl font-semibold tracking-tight leading-none text-[#FFFFFF] whitespace-nowrap">
+              <span className="font-sans text-3xl font-semibold tracking-tight leading-none text-[var(--text-primary)] whitespace-nowrap">
                 ManuAnand
               </span>
             </motion.p>
@@ -94,7 +94,7 @@ export default function Hero() {
                 delay: shouldReduceMotion ? 0 : 0.58,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="mt-7 sm:mt-9 lg:mt-10 font-sans text-[clamp(0.975rem,1.35vw,1.1875rem)] leading-[1.55] text-[#A3A3A3] max-w-[600px] mx-auto lg:mx-0 font-normal"
+              className="mt-5 md:mt-9 lg:mt-10 font-sans text-[clamp(0.975rem,1.35vw,1.1875rem)] leading-[1.55] text-[var(--text-secondary)] max-w-[600px] mx-auto lg:mx-0 font-normal"
             >
               I build websites with a little creativity and a lot of attention to detail.
             </motion.p>

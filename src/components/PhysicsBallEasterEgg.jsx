@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Volume2, VolumeX, Sparkles } from 'lucide-react'
 
@@ -37,7 +37,138 @@ function playThudSound(speed, type) {
   }
 }
 
-export default function PhysicsBallEasterEgg({ isDark = true }) {
+// Draw Specific Ball Styles
+function renderBall(ctx, b, type) {
+  ctx.save()
+  ctx.translate(b.x, b.y)
+  ctx.rotate(b.rotation)
+
+  // Ball Soft Shadow on ground when low
+  ctx.save()
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'
+  ctx.shadowBlur = 18
+  ctx.shadowOffsetY = 8
+
+  ctx.beginPath()
+  ctx.arc(0, 0, b.radius, 0, Math.PI * 2)
+
+  if (type === 'football') {
+    // Classic Monochrome Football
+    const grad = ctx.createRadialGradient(
+      -b.radius * 0.35,
+      -b.radius * 0.35,
+      b.radius * 0.1,
+      0,
+      0,
+      b.radius
+    )
+    grad.addColorStop(0, '#FFFFFF')
+    grad.addColorStop(0.7, '#D4D4D8')
+    grad.addColorStop(1, '#71717A')
+    ctx.fillStyle = grad
+    ctx.fill()
+    ctx.restore()
+
+    // Pentagon in center
+    ctx.beginPath()
+    const pR = b.radius * 0.38
+    for (let i = 0; i < 5; i++) {
+      const a = (i * 2 * Math.PI) / 5 - Math.PI / 2
+      const px = Math.cos(a) * pR
+      const py = Math.sin(a) * pR
+      if (i === 0) ctx.moveTo(px, py)
+      else ctx.lineTo(px, py)
+    }
+    ctx.closePath()
+    ctx.fillStyle = '#18181B'
+    ctx.fill()
+
+    // Radial Seams to outer edge
+    ctx.strokeStyle = '#27272A'
+    ctx.lineWidth = 1.8
+    for (let i = 0; i < 5; i++) {
+      const a = (i * 2 * Math.PI) / 5 - Math.PI / 2
+      ctx.beginPath()
+      ctx.moveTo(Math.cos(a) * pR, Math.sin(a) * pR)
+      ctx.lineTo(Math.cos(a) * b.radius, Math.sin(a) * b.radius)
+      ctx.stroke()
+    }
+
+    // Outer rim
+    ctx.beginPath()
+    ctx.arc(0, 0, b.radius, 0, Math.PI * 2)
+    ctx.strokeStyle = '#27272A'
+    ctx.lineWidth = 1.2
+    ctx.stroke()
+  } else if (type === 'cricket') {
+    // Crimson Red Leather Cricket Ball
+    const grad = ctx.createRadialGradient(
+      -b.radius * 0.35,
+      -b.radius * 0.35,
+      b.radius * 0.05,
+      0,
+      0,
+      b.radius
+    )
+    grad.addColorStop(0, '#E11D48')
+    grad.addColorStop(0.6, '#9F1239')
+    grad.addColorStop(1, '#4C0519')
+    ctx.fillStyle = grad
+    ctx.fill()
+    ctx.restore()
+
+    // White Seam Curve across center
+    ctx.beginPath()
+    ctx.ellipse(0, 0, b.radius * 0.95, b.radius * 0.22, 0, 0, Math.PI * 2)
+    ctx.strokeStyle = '#FFFFFF'
+    ctx.lineWidth = 2.2
+    ctx.setLineDash([3, 2.5])
+    ctx.stroke()
+    ctx.setLineDash([])
+
+    // Subtle gold maker stamp
+    ctx.fillStyle = '#FDE047'
+    ctx.font = '8px monospace'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('KOK', 0, -b.radius * 0.45)
+  } else {
+    // Liquid Chrome / Molten Mercury Sphere
+    const grad = ctx.createRadialGradient(
+      -b.radius * 0.4,
+      -b.radius * 0.4,
+      b.radius * 0.05,
+      0,
+      0,
+      b.radius
+    )
+    grad.addColorStop(0, '#FFFFFF')
+    grad.addColorStop(0.35, '#E2E8F0')
+    grad.addColorStop(0.7, '#64748B')
+    grad.addColorStop(1, '#0F172A')
+    ctx.fillStyle = grad
+    ctx.fill()
+    ctx.restore()
+
+    // High specular gloss highlight
+    ctx.beginPath()
+    ctx.ellipse(
+      -b.radius * 0.38,
+      -b.radius * 0.38,
+      b.radius * 0.3,
+      b.radius * 0.15,
+      Math.PI / 4,
+      0,
+      Math.PI * 2
+    )
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'
+    ctx.fill()
+  }
+
+  ctx.restore()
+}
+
+export default function PhysicsBallEasterEgg() {
   const [isActive, setIsActive] = useState(false)
   const [ballType, setBallType] = useState('football') // 'football' | 'cricket' | 'chrome'
   const [soundEnabled, setSoundEnabled] = useState(true)
@@ -91,6 +222,7 @@ export default function PhysicsBallEasterEgg({ isDark = true }) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('trigger-physics-ball', handleCustomTrigger)
+      delete window.triggerPhysicsBall
     }
   }, [isActive])
 
@@ -347,137 +479,6 @@ export default function PhysicsBallEasterEgg({ isDark = true }) {
     handleMouseUp()
   }
 
-  // Draw Specific Ball Styles
-  const renderBall = (ctx, b, type) => {
-    ctx.save()
-    ctx.translate(b.x, b.y)
-    ctx.rotate(b.rotation)
-
-    // Ball Soft Shadow on ground when low
-    ctx.save()
-    ctx.shadowColor = 'rgba(0,0,0,0.6)'
-    ctx.shadowBlur = 18
-    ctx.shadowOffsetY = 8
-
-    ctx.beginPath()
-    ctx.arc(0, 0, b.radius, 0, Math.PI * 2)
-
-    if (type === 'football') {
-      // Classic Monochrome Football
-      const grad = ctx.createRadialGradient(
-        -b.radius * 0.35,
-        -b.radius * 0.35,
-        b.radius * 0.1,
-        0,
-        0,
-        b.radius
-      )
-      grad.addColorStop(0, '#FFFFFF')
-      grad.addColorStop(0.7, '#D4D4D8')
-      grad.addColorStop(1, '#71717A')
-      ctx.fillStyle = grad
-      ctx.fill()
-      ctx.restore()
-
-      // Pentagon in center
-      ctx.beginPath()
-      const pR = b.radius * 0.38
-      for (let i = 0; i < 5; i++) {
-        const a = (i * 2 * Math.PI) / 5 - Math.PI / 2
-        const px = Math.cos(a) * pR
-        const py = Math.sin(a) * pR
-        if (i === 0) ctx.moveTo(px, py)
-        else ctx.lineTo(px, py)
-      }
-      ctx.closePath()
-      ctx.fillStyle = '#18181B'
-      ctx.fill()
-
-      // Radial Seams to outer edge
-      ctx.strokeStyle = '#27272A'
-      ctx.lineWidth = 1.8
-      for (let i = 0; i < 5; i++) {
-        const a = (i * 2 * Math.PI) / 5 - Math.PI / 2
-        ctx.beginPath()
-        ctx.moveTo(Math.cos(a) * pR, Math.sin(a) * pR)
-        ctx.lineTo(Math.cos(a) * b.radius, Math.sin(a) * b.radius)
-        ctx.stroke()
-      }
-
-      // Outer rim
-      ctx.beginPath()
-      ctx.arc(0, 0, b.radius, 0, Math.PI * 2)
-      ctx.strokeStyle = '#27272A'
-      ctx.lineWidth = 1.2
-      ctx.stroke()
-    } else if (type === 'cricket') {
-      // Crimson Red Leather Cricket Ball
-      const grad = ctx.createRadialGradient(
-        -b.radius * 0.35,
-        -b.radius * 0.35,
-        b.radius * 0.05,
-        0,
-        0,
-        b.radius
-      )
-      grad.addColorStop(0, '#E11D48')
-      grad.addColorStop(0.6, '#9F1239')
-      grad.addColorStop(1, '#4C0519')
-      ctx.fillStyle = grad
-      ctx.fill()
-      ctx.restore()
-
-      // White Seam Curve across center
-      ctx.beginPath()
-      ctx.ellipse(0, 0, b.radius * 0.95, b.radius * 0.22, 0, 0, Math.PI * 2)
-      ctx.strokeStyle = '#FFFFFF'
-      ctx.lineWidth = 2.2
-      ctx.setLineDash([3, 2.5])
-      ctx.stroke()
-      ctx.setLineDash([])
-
-      // Subtle gold maker stamp
-      ctx.fillStyle = '#FDE047'
-      ctx.font = '8px monospace'
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillText('KOK', 0, -b.radius * 0.45)
-    } else {
-      // Liquid Chrome / Molten Mercury Sphere
-      const grad = ctx.createRadialGradient(
-        -b.radius * 0.4,
-        -b.radius * 0.4,
-        b.radius * 0.05,
-        0,
-        0,
-        b.radius
-      )
-      grad.addColorStop(0, '#FFFFFF')
-      grad.addColorStop(0.35, '#E2E8F0')
-      grad.addColorStop(0.7, '#64748B')
-      grad.addColorStop(1, '#0F172A')
-      ctx.fillStyle = grad
-      ctx.fill()
-      ctx.restore()
-
-      // High specular gloss highlight
-      ctx.beginPath()
-      ctx.ellipse(
-        -b.radius * 0.38,
-        -b.radius * 0.38,
-        b.radius * 0.3,
-        b.radius * 0.15,
-        Math.PI / 4,
-        0,
-        Math.PI * 2
-      )
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'
-      ctx.fill()
-    }
-
-    ctx.restore()
-  }
-
   return (
     <>
       <AnimatePresence>
@@ -561,6 +562,7 @@ export default function PhysicsBallEasterEgg({ isDark = true }) {
                 type="button"
                 onClick={() => setSoundEnabled((prev) => !prev)}
                 className="p-1 xs:p-1.5 rounded-full border border-white/10 hover:border-white/30 text-neutral-300 hover:text-white transition-all cursor-pointer shrink-0 ml-0.5"
+                aria-label={soundEnabled ? 'Mute physics ball audio' : 'Enable physics ball audio'}
                 title={soundEnabled ? 'Mute audio' : 'Enable audio'}
               >
                 {soundEnabled ? (
@@ -575,6 +577,7 @@ export default function PhysicsBallEasterEgg({ isDark = true }) {
                 type="button"
                 onClick={() => setIsActive(false)}
                 className="p-1 xs:p-1.5 rounded-full border border-white/15 bg-white/10 hover:bg-white hover:text-black text-neutral-300 transition-all cursor-pointer shrink-0 ml-1"
+                aria-label="Close physics ball mode"
                 title="Close physics mode (ESC)"
               >
                 <X className="w-3 xs:w-3.5 h-3 xs:h-3.5" />

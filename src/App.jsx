@@ -9,14 +9,28 @@ import PlayGround from './sections/PlayGround'
 import Footer from './sections/Footer'
 import EyeBlinkTransition from './components/EyeBlinkTransition'
 import PixelGamingBackground from './components/PixelGamingBackground'
-import ContactDrawer from './components/ContactDrawer'
 import PhysicsBallEasterEgg from './components/PhysicsBallEasterEgg'
 import ExperimentalLoader from './components/ExperimentalLoader'
 import PortfolioGoldfish from './components/PortfolioGoldfish'
 
 export default function App() {
-  const [isDark] = useState(true)
-  const [isContactOpen, setIsContactOpen] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        return window.localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark'
+      } catch {
+        return 'dark'
+      }
+    }
+    return 'dark'
+  })
+
+  const isDark = theme === 'dark'
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }
+
   const [blinkPhase, setBlinkPhase] = useState('idle') // 'idle' | 'closing' | 'closed' | 'opening'
   const isBlinkingRef = useRef(false)
 
@@ -36,9 +50,28 @@ export default function App() {
   })
 
   useEffect(() => {
-    document.documentElement.classList.add('dark')
-    document.documentElement.classList.remove('light')
-  }, [])
+    const root = document.documentElement
+    if (isDark) {
+      root.classList.add('dark')
+      root.classList.remove('light')
+    } else {
+      root.classList.add('light')
+      root.classList.remove('dark')
+    }
+    try {
+      window.localStorage.setItem('portfolio-theme', theme)
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme, isDark])
+
+  const scrollToFooterContact = (behavior = 'smooth') => {
+    const target =
+      document.getElementById('lets-talk') || document.getElementById('contact')
+    if (target) {
+      target.scrollIntoView({ behavior, block: 'start' })
+    }
+  }
 
   // Support browser back/forward buttons & URL hash changes
   useEffect(() => {
@@ -59,8 +92,8 @@ export default function App() {
       } else {
         setCurrentPath('/')
         if (h && h !== '#/' && h !== '#playground' && h !== '#projects') {
-          if (h === '#contact') {
-            setIsContactOpen(true)
+          if (h === '#contact' || h === '#lets-talk') {
+            setTimeout(() => scrollToFooterContact('smooth'), 100)
             return
           }
           const targetId = h.replace('#', '')
@@ -82,12 +115,6 @@ export default function App() {
 
   // Cinematic eye-blink navigation & route redirect transition
   const handleNavigate = (dest) => {
-    // Open contact drawer directly without locking blink state
-    if (dest === '#contact' || dest === 'contact') {
-      setIsContactOpen(true)
-      return
-    }
-
     if (isBlinkingRef.current) return
     isBlinkingRef.current = true
 
@@ -104,8 +131,11 @@ export default function App() {
         window.history.pushState(null, '', '/projects')
         window.scrollTo({ top: 0, behavior: 'instant' })
       }
-      // Case 2: Section anchors from main landing page or sub-routes
+      // Case 2: Section anchors from main landing page or sub-routes (Contact / About / What I Do / Skills)
       else if (
+        dest === '#contact' ||
+        dest === 'contact' ||
+        dest === '#lets-talk' ||
         dest === '/about' ||
         dest === '#about' ||
         dest === '/#about' ||
@@ -116,18 +146,29 @@ export default function App() {
         dest === '#skills' ||
         dest === 'skills'
       ) {
-        const cleanId = dest.replace(/^\/?#?/, '')
+        const isContactDest =
+          dest === '#contact' || dest === 'contact' || dest === '#lets-talk'
+        const cleanId = isContactDest ? 'lets-talk' : dest.replace(/^\/?#?/, '')
+        const hashTarget = isContactDest ? 'contact' : cleanId
         if (currentPath !== '/') {
           setCurrentPath('/')
-          window.history.pushState(null, '', `/#${cleanId}`)
+          window.history.pushState(null, '', `/#${hashTarget}`)
           setTimeout(() => {
-            const el = document.getElementById(cleanId)
-            if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
+            if (isContactDest) {
+              scrollToFooterContact('instant')
+            } else {
+              const el = document.getElementById(cleanId)
+              if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
+            }
           }, 35)
         } else {
-          const el = document.getElementById(cleanId)
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          window.history.pushState(null, '', `#${cleanId}`)
+          if (isContactDest) {
+            scrollToFooterContact('instant')
+          } else {
+            const el = document.getElementById(cleanId)
+            if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
+          }
+          window.history.pushState(null, '', `#${hashTarget}`)
         }
       }
       // Case 3: Redirect to dedicated Playground page
@@ -184,7 +225,7 @@ export default function App() {
   }
 
   return (
-    <main className="min-h-screen relative bg-black text-[#F5F2ED]">
+    <main className="min-h-screen relative bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-300">
       {/* Short Experimental Geometric Loader (initial load only) */}
       <ExperimentalLoader />
 
@@ -197,37 +238,34 @@ export default function App() {
       {/* Cinematic Eye Blink Page Transition Overlay */}
       <EyeBlinkTransition phase={blinkPhase} />
 
-      {/* Slide-over Contact Drawer from the right side */}
-      <ContactDrawer
-        isOpen={isContactOpen}
-        onClose={() => setIsContactOpen(false)}
-        isDark={isDark}
-      />
-
       {/* Interactive Physics Ball Easter Egg (Trigger: type 'ball') */}
       <PhysicsBallEasterEgg isDark={isDark} />
 
-      {/* Expressive Typography Navigation */}
+      {/* Expressive Typography Navigation + Theme Toggle */}
       <Navbar
         isDark={isDark}
+        onToggleTheme={toggleTheme}
         currentPath={currentPath}
         onNavigate={handleNavigate}
-        onOpenContact={() => setIsContactOpen(true)}
       />
 
       {/* Conditional Rendering: Main Page vs Dedicated Projects Showcase vs Dedicated Playground */}
       <div className="relative z-10">
         {currentPath === '/playground' ? (
-          <PlayGround isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
+          <PlayGround
+            isDark={isDark}
+            onNavigate={handleNavigate}
+            onOpenContact={() => handleNavigate('#contact')}
+          />
         ) : currentPath === '/projects' ? (
-          <ProjectsPage isDark={isDark} onNavigate={handleNavigate} onOpenContact={() => setIsContactOpen(true)} />
+          <ProjectsPage isDark={isDark} onNavigate={handleNavigate} />
         ) : (
           <>
-            <Hero isDark={isDark} onOpenContact={() => setIsContactOpen(true)} onNavigate={handleNavigate} />
+            <Hero isDark={isDark} onNavigate={handleNavigate} />
             <WhatIDo isDark={isDark} />
             <Projects isDark={isDark} onNavigate={handleNavigate} />
             <AboutMe isDark={isDark} />
-            <Footer isDark={isDark} onOpenContact={() => setIsContactOpen(true)} onNavigate={handleNavigate} />
+            <Footer isDark={isDark} onNavigate={handleNavigate} />
           </>
         )}
       </div>

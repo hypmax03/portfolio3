@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import WhatIDoCard from '../components/WhatIDoCard'
+import { SuitIcon } from '../components/WhatIDoArtwork'
 import ToolDock from '../components/ToolDock'
 import {
   bindAudioUnlockOnFirstGesture,
@@ -13,7 +14,7 @@ const SERVICE_CARDS = [
     id: 'promo',
     suit: 'spade',
     title: 'Landing Page',
-    
+    mobileDescription: 'Focused websites that introduce brands and guide visitor action.',
     description:
       'I build focused websites that introduce a brand, highlight what it offers, and guide visitors towards taking action.',
   },
@@ -21,7 +22,7 @@ const SERVICE_CARDS = [
     id: 'ecommerce',
     suit: 'club',
     title: 'E-commerce Websites',
-   
+    mobileDescription: 'Online stores for exploring products and completing purchases.',
     description:
       'I create online stores that make it easier to explore products, understand details, and complete purchases.',
   },
@@ -29,6 +30,7 @@ const SERVICE_CARDS = [
     id: 'ai',
     suit: 'heart',
     title: 'AI-powered Applications',
+    mobileDescription: 'AI tools that streamline tasks and generate useful content.',
     description:
       'I build applications that use AI to make useful tasks easier, from generating content to working with information.',
   },
@@ -36,6 +38,7 @@ const SERVICE_CARDS = [
     id: 'dashboards',
     suit: 'diamond',
     title: 'Dashboards & Management Systems',
+    mobileDescription: 'Practical dashboards for organising information and workflows.',
     description:
       'I develop practical dashboards and management tools that help people organise information, track activity, and manage everyday workflows.',
   },
@@ -44,12 +47,12 @@ const SERVICE_CARDS = [
 // Plays the initial shuffle animation at most once per page visit
 let hasPlayedShuffleThisVisit = false
 
-export default function WhatIDo() {
+export default function WhatIDo({ isDark = true }) {
   const shouldReduceMotion = useReducedMotion()
   const [flippedId, setFlippedId] = useState(null)
   const [hoveredIndex, setHoveredIndex] = useState(null)
   const [isDeckHovered, setIsDeckHovered] = useState(false)
-  const [isDesktop, setIsDesktop] = useState(false)
+  const [layoutMode, setLayoutMode] = useState('mobile')
   const [isCompactDesktop, setIsCompactDesktop] = useState(true)
   const [phase, setPhase] = useState(() =>
     hasPlayedShuffleThisVisit ? 'ready' : 'waiting'
@@ -64,11 +67,13 @@ export default function WhatIDo() {
     bindAudioUnlockOnFirstGesture()
   }, [])
 
-  // Track desktop vs mobile/tablet deck breakpoints
+  // Track mobile (<768), tablet (768-1023), and desktop (>=1024) breakpoints
   useEffect(() => {
     const syncViewport = () => {
       const w = window.innerWidth
-      setIsDesktop(w >= 1024)
+      if (w < 768) setLayoutMode('mobile')
+      else if (w < 1024) setLayoutMode('tablet')
+      else setLayoutMode('desktop')
       setIsCompactDesktop(w < 1280)
     }
     syncViewport()
@@ -158,24 +163,24 @@ export default function WhatIDo() {
     <section
       id="what-i-do"
       ref={sectionRef}
-      className="relative w-full py-12 sm:py-16 lg:py-20 overflow-x-clip bg-transparent text-[#F5F2ED] selection:bg-[#FFFFFF] selection:text-[#000000]"
+      className="relative w-full pt-7 pb-9 md:py-16 lg:py-20 overflow-x-clip bg-transparent text-[var(--text-strong)] selection:bg-[var(--text-primary)] selection:text-[var(--bg-canvas)]"
     >
       <div className="relative max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12">
         {/* Centered Editorial Heading (preserved) */}
-        <div className="flex flex-col items-center text-center mb-8 sm:mb-10 lg:mb-12">
+        <div className="flex flex-col items-center text-center mb-4 md:mb-10 lg:mb-12">
           <motion.h2
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: shouldReduceMotion ? 0.25 : 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="type-section-heading uppercase select-none text-[#F5F2ED]"
+            className="type-section-heading uppercase select-none text-[var(--text-strong)]"
           >
-            WHAT <span className="text-[#FFFFFF]">I</span> DO
+            WHAT <span className="text-[var(--text-primary)]">I</span> DO
           </motion.h2>
         </div>
 
-        {/* Desktop: Symmetrical 4-Card Overlapping Fan */}
-        {isDesktop ? (
+        {/* Desktop: Symmetrical 4-Card Overlapping Fan | Tablet: Deck Carousel | Mobile: 2-Column Minimal Grid */}
+        {layoutMode === 'desktop' ? (
           <div
             onPointerEnter={(e) => {
               if (e.pointerType === 'mouse') setIsDeckHovered(true)
@@ -207,13 +212,13 @@ export default function WhatIDo() {
               />
             ))}
           </div>
-        ) : (
-          /* Mobile & Tablet: Horizontally Scrollable Playing-Card Deck */
+        ) : layoutMode === 'tablet' ? (
+          /* Tablet: Horizontally Scrollable Playing-Card Deck */
           <div
             role="region"
             aria-label="Services playing card deck"
             tabIndex={0}
-            className="flex items-center gap-5 overflow-x-auto snap-x snap-mandatory overscroll-x-contain px-6 sm:px-10 py-5 no-scrollbar focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFFFFF]"
+            className="flex items-center gap-5 overflow-x-auto snap-x snap-mandatory overscroll-x-contain px-10 py-5 no-scrollbar focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--text-primary)]"
           >
             {SERVICE_CARDS.map((card, index) => (
               <WhatIDoCard
@@ -232,24 +237,50 @@ export default function WhatIDo() {
               />
             ))}
           </div>
+        ) : (
+          /* Mobile: Clean Balanced 2-Column Grid (no deck overlap, flip, tilt, or shadows) */
+          <div className="grid grid-cols-2 auto-rows-fr gap-3">
+            {SERVICE_CARDS.map((card) => (
+              <article
+                key={card.id}
+                className="h-full flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card-pure)] p-3.5 min-[375px]:p-4"
+              >
+                <div className="mb-4 text-[var(--text-primary)]">
+                  <SuitIcon
+                    suit={card.suit}
+                    className="w-10 h-10 min-[375px]:w-11 min-[375px]:h-11 shrink-0"
+                  />
+                </div>
+
+                <div>
+                  <h3 className="font-sans text-[13px] min-[375px]:text-[14px] font-semibold leading-[1.2] tracking-[-0.015em] text-[var(--text-primary)]">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1.5 font-sans text-[11px] min-[375px]:text-xs font-normal leading-[1.45] text-[var(--text-secondary)]">
+                    {card.mobileDescription}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
 
         {/* Integrated Tools & Stack Technology Dock */}
-        <div id="skills" className="mt-8 sm:mt-10 lg:mt-4">
-          <div className="flex flex-col items-center text-center mb-2 sm:mb-2 lg:mb-0">
+        <div id="skills" className="mt-6 md:mt-10 lg:mt-4">
+          <div className="flex flex-col items-center text-center mb-1 md:mb-2 lg:mb-0">
             <motion.h3
               initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: shouldReduceMotion ? 0.25 : 0.65, ease: [0.16, 1, 0.3, 1] }}
-              className="type-subsection-heading uppercase select-none text-[#D4D4D4]"
+              className="type-subsection-heading uppercase select-none text-[var(--text-subtle)]"
             >
-              TOOLS <span className="text-[#E5E5E5]">&amp;</span> STACK
+              TOOLS <span className="text-[var(--text-primary)]">&amp;</span> STACK
             </motion.h3>
           </div>
 
           <div className="relative lg:-mt-4">
-            <ToolDock />
+            <ToolDock isDark={isDark} />
           </div>
         </div>
       </div>

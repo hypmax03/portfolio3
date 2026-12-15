@@ -3,15 +3,7 @@ import { motion, AnimatePresence, useReducedMotion, useInView } from 'framer-mot
 import {
   ArrowLeft,
   ArrowUpRight,
-  Sparkles,
   Terminal,
-  Code2,
-  Cpu,
-  Globe,
-  Layers,
-  FlaskConical,
-  ExternalLink,
-  Flame,
   Clock,
 } from 'lucide-react'
 
@@ -34,9 +26,9 @@ const InstagramIcon = ({ className = 'w-3.5 h-3.5' }) => (
 // ============================================================================
 // PLAYGROUND SIDE PROJECTS DATA (Currently in progress / staged)
 // ============================================================================
-export const PLAYGROUND_PROJECTS = []
+const PLAYGROUND_PROJECTS = []
 
-export const UPCOMING_EXPERIMENTS = [
+const UPCOMING_EXPERIMENTS = [
   // {
   //   id: 'exp-01',
   //   number: '01',
@@ -357,7 +349,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
               <a
                 href="https://instagram.com/manu_x03"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-mono uppercase tracking-wider border transition-all duration-300 ${isDark
                   ? 'border-white/15 bg-white/[0.04] text-neutral-200 hover:bg-white hover:text-black hover:border-white hover:shadow-[0_0_20px_rgba(255,255,255,0.4)]'
                   : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-950 hover:text-white shadow-xs'
@@ -369,7 +361,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
               <a
                 href="https://github.com/hypmax03"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-mono uppercase tracking-wider border transition-all duration-300 ${isDark
                   ? 'border-white/15 bg-white/[0.04] text-neutral-200 hover:bg-white hover:text-black hover:border-white hover:shadow-[0_0_20px_rgba(255,255,255,0.4)]'
                   : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-950 hover:text-white shadow-xs'
@@ -522,7 +514,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
                         <a
                           href="https://instagram.com/manu_x03"
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className={`inline-flex items-center gap-1 font-semibold group/link transition-colors ${isDark
                             ? 'text-amber-300 hover:text-white'
                             : 'text-amber-600 hover:text-slate-950'
@@ -577,7 +569,7 @@ export default function PlayGround({ isDark = true, onNavigate, onOpenContact })
             <a
               href="https://instagram.com/manu_x03"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wide uppercase transition-all duration-300 border ${
                 isDark
                   ? 'border-white/20 bg-white/5 text-neutral-200 hover:bg-white hover:text-black hover:border-white shadow-xs'

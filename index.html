@@ -11,6 +11,15 @@
   <meta name="description"
     content="Manu Anand — MERN Stack Developer specializing in React, Next.js, Node.js, and MongoDB. Building digital experiences that feel simple." />
   <title>Manu Anand — MERN Stack Developer</title>
+  <script>
+    try {
+      var saved = localStorage.getItem('portfolio-theme');
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      }
+    } catch {}
+  </script>
   <!-- Google Fonts: Anton, DM Sans & IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,7 +28,7 @@
     rel="stylesheet" />
 </head>
 
-<body class="bg-black text-[#F5F2ED] antialiased selection:bg-[#FFFFFF] selection:text-black">
+<body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[var(--text-primary)] selection:text-[var(--bg-canvas)]">
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

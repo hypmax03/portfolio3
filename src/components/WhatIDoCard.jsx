@@ -66,8 +66,8 @@ export default function WhatIDoCard({
             stiffness={180}
             damping={22}
             radius={16}
-            background="#070707"
-            color="#FFFFFF"
+            background="var(--surface-playing-card)"
+            color="var(--text-primary)"
             shadow
             shadowColor="#000000"
             shadowOpacity={0.5}

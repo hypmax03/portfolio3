@@ -1,9 +1,11 @@
 import React from 'react'
 
-function LogoGraphic({ id, colored, monoColor }) {
-  const m1 = monoColor || '#B5B5B5'
-  const m2 = '#8A8A8A'
-  const m3 = '#E5E5E5'
+function LogoGraphic({ id, colored, monoColor, isDark = true }) {
+  const m1 = isDark ? monoColor || '#B5B5B5' : '#4A4742'
+  const m2 = isDark ? '#8A8A8A' : '#77736D'
+  const m3 = isDark ? '#E5E5E5' : '#20201E'
+  const monoFill = isDark ? '#151515' : '#EFECE5'
+  const inkStrong = isDark ? '#FFFFFF' : '#20201E'
 
   switch (id) {
     case 'react':
@@ -25,7 +27,7 @@ function LogoGraphic({ id, colored, monoColor }) {
             cx="16"
             cy="16"
             r="12"
-            fill={colored ? '#141414' : '#0A0A0A'}
+            fill={colored ? '#141414' : isDark ? '#0A0A0A' : '#EFECE5'}
             stroke={colored ? '#FFFFFF' : m1}
             strokeWidth="1.6"
           />
@@ -124,7 +126,7 @@ function LogoGraphic({ id, colored, monoColor }) {
         <svg viewBox="0 0 32 32" fill="none" className="w-full h-full" aria-hidden="true">
           <path
             d="M16 3.5L26.8 9.75V22.25L16 28.5L5.2 22.25V9.75L16 3.5Z"
-            fill={colored ? '#43853D' : '#151515'}
+            fill={colored ? '#43853D' : monoFill}
             stroke={colored ? '#8CC84B' : m1}
             strokeWidth="1.7"
             strokeLinejoin="round"
@@ -144,14 +146,14 @@ function LogoGraphic({ id, colored, monoColor }) {
         <svg viewBox="0 0 32 32" fill="none" className="w-full h-full" aria-hidden="true">
           <path
             d="M5.5 16.5C5.5 13 7.8 10.6 11.1 10.6C14.1 10.6 16.1 12.7 16.1 15.8V16.6H7.6C7.8 19.1 9.5 20.6 11.7 20.6C13.3 20.6 14.5 20 15.3 19"
-            stroke={colored ? '#FFFFFF' : m1}
+            stroke={colored ? inkStrong : m1}
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d="M18.6 11.2L26.2 21.4M26.2 11.2L18.6 21.4"
-            stroke={colored ? '#D4D4D4' : m2}
+            stroke={colored ? (isDark ? '#D4D4D4' : '#4A4742') : m2}
             strokeWidth="2"
             strokeLinecap="round"
           />
@@ -163,14 +165,14 @@ function LogoGraphic({ id, colored, monoColor }) {
         <svg viewBox="0 0 32 32" fill="none" className="w-full h-full" aria-hidden="true">
           <path
             d="M9.5 8C7.6 8 6.8 9 6.8 10.8V13.4C6.8 14.7 6 15.5 4.8 16C6 16.5 6.8 17.3 6.8 18.6V21.2C6.8 23 7.6 24 9.5 24"
-            stroke={colored ? '#FFFFFF' : m3}
+            stroke={colored ? inkStrong : m3}
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d="M22.5 8C24.4 8 25.2 9 25.2 10.8V13.4C25.2 14.7 26 15.5 27.2 16C26 16.5 25.2 17.3 25.2 18.6V21.2C25.2 23 24.4 24 22.5 24"
-            stroke={colored ? '#FFFFFF' : m3}
+            stroke={colored ? inkStrong : m3}
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -195,8 +197,8 @@ function LogoGraphic({ id, colored, monoColor }) {
     case 'jwt':
       return (
         <svg viewBox="0 0 32 32" fill="none" className="w-full h-full" aria-hidden="true">
-          <path d="M16 4V11.2" stroke={colored ? '#FFFFFF' : m3} strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M16 20.8V28" stroke={colored ? '#FFFFFF' : m3} strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M16 4V11.2" stroke={colored ? inkStrong : m3} strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M16 20.8V28" stroke={colored ? inkStrong : m3} strokeWidth="2.4" strokeLinecap="round" />
           <path d="M23.1 6.3L18.8 12.1" stroke={colored ? '#FB015B' : m1} strokeWidth="2.4" strokeLinecap="round" />
           <path d="M13.2 19.9L8.9 25.7" stroke={colored ? '#FB015B' : m1} strokeWidth="2.4" strokeLinecap="round" />
           <path d="M27.4 12.3L20.6 14.5" stroke={colored ? '#D63AFF' : m2} strokeWidth="2.4" strokeLinecap="round" />
@@ -233,7 +235,7 @@ function LogoGraphic({ id, colored, monoColor }) {
         <svg viewBox="0 0 32 32" fill="none" className="w-full h-full" aria-hidden="true">
           <path
             d="M9.5 22.8H22.8C25.9 22.8 28.2 20.5 28.2 17.6C28.2 15 26.3 12.9 23.7 12.5C22.8 8.9 19.5 6.5 15.8 6.5C11.6 6.5 8.1 9.6 7.7 13.7C5.4 14.3 3.8 16.3 3.8 18.6C3.8 21 6.1 22.8 9.5 22.8Z"
-            fill={colored ? '#3448C5' : '#181818'}
+            fill={colored ? '#3448C5' : monoFill}
             stroke={colored ? '#5C7CFA' : m1}
             strokeWidth="1.5"
             strokeLinejoin="round"
@@ -264,7 +266,7 @@ function LogoGraphic({ id, colored, monoColor }) {
             height="19.2"
             rx="3.2"
             transform="rotate(45 16 16)"
-            fill={colored ? '#F05032' : '#181818'}
+            fill={colored ? '#F05032' : monoFill}
             stroke={colored ? '#F05032' : m1}
             strokeWidth="1.5"
           />
@@ -285,7 +287,7 @@ function LogoGraphic({ id, colored, monoColor }) {
   }
 }
 
-export function TechLogo({ tech, active = false, className = 'w-10 h-10' }) {
+export function TechLogo({ tech, active = false, isDark = true, className = 'w-10 h-10' }) {
   return (
     <span className={`relative inline-flex items-center justify-center select-none ${className}`}>
       <span
@@ -293,14 +295,14 @@ export function TechLogo({ tech, active = false, className = 'w-10 h-10' }) {
           active ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        <LogoGraphic id={tech.id} colored={false} monoColor={tech.monoColor} />
+        <LogoGraphic id={tech.id} colored={false} monoColor={tech.monoColor} isDark={isDark} />
       </span>
       <span
         className={`absolute inset-0 transition-opacity duration-300 ease-out ${
           active ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <LogoGraphic id={tech.id} colored={true} monoColor={tech.monoColor} />
+        <LogoGraphic id={tech.id} colored={true} monoColor={tech.monoColor} isDark={isDark} />
       </span>
     </span>
   )

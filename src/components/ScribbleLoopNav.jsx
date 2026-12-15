@@ -737,7 +737,7 @@ export default function ScribbleLoopNav({
                 fontSize: size,
                 color: isHighlighted ? activeTextColor : textColor,
               }}
-              className={`relative z-10 inline-flex items-center leading-none py-1 px-1.5 transition-colors duration-200 cursor-pointer rounded-full hover:bg-[#1C1C1C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current ${labelClassName}`}
+              className={`relative z-10 inline-flex items-center leading-none py-1 px-1.5 transition-colors duration-200 cursor-pointer rounded-full hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current ${labelClassName}`}
             >
               <span>{item.name}</span>
             </a>

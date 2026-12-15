@@ -208,7 +208,10 @@ export default function FlipCard({
   const frontFaceTransform =
     axis === 'x' ? 'translateZ(1px) rotateX(0deg)' : 'translateZ(1px) rotateY(0deg)'
 
-  const borderColor = isMoving || isFlipped ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.68)'
+  const borderColor =
+    isMoving || isFlipped
+      ? 'var(--playing-card-border-active)'
+      : 'var(--playing-card-border)'
 
   return (
     <div
@@ -270,7 +273,7 @@ export default function FlipCard({
           transformStyle: 'preserve-3d',
           borderRadius: `${radius}px`,
         }}
-        className="relative w-full h-full cursor-pointer active:cursor-grabbing focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFFFFF]"
+        className="relative w-full h-full cursor-pointer active:cursor-grabbing focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--text-primary)]"
       >
         {/* 3D Pointer Tilt Layer */}
         <motion.div

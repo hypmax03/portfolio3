@@ -1079,6 +1079,9 @@ export default function PersimmonWaft(props) {
     targetPx = 0,
     entranceDelay = 0,
     portfolioMode = false,
+    mobileMode = false,
+    maxDpr = MAX_DPR,
+    fpsCap = 0,
     advanced = {
       lens: 22,
       sheen: 100,
@@ -1120,6 +1123,9 @@ export default function PersimmonWaft(props) {
     targetPx,
     entranceDelay,
     portfolioMode,
+    mobileMode,
+    maxDpr,
+    fpsCap,
   }
   const live = useRef({ cfg })
 
@@ -1514,7 +1520,8 @@ export default function PersimmonWaft(props) {
     }
 
     const onMove = (e) => {
-      if (e.pointerType === 'touch') return
+      const c = live.current.cfg
+      if (!c.follow || c.mobileMode || e.pointerType === 'touch') return
       const r = root.getBoundingClientRect()
       if (
         r.width > 0 &&
@@ -1591,9 +1598,12 @@ export default function PersimmonWaft(props) {
 
     const roamShare = () => clamp(num(live.current.cfg.roam, DEFAULTS.roam), 0, 10) / 10
     const getBounds = (f, Sx, Sy) => {
-      const zCfg = live.current.cfg.zone || DEFAULT_ZONE
-      const padX = f.len * 0.44
-      const padY = f.len * 0.46
+      const c = live.current.cfg
+      const zCfg = c.zone || DEFAULT_ZONE
+      const isMobile = Boolean(c.mobileMode)
+      const padX = f.len * (isMobile ? 0.56 : 0.44)
+      const padY = f.len * (isMobile ? 0.56 : 0.46)
+      const topClear = isMobile ? Math.max(padY, f.len * 0.85, Sy * 0.1) : padY
       let xLo = Math.max(-Sx + padX, zCfg.minX * Sx)
       let xHi = Math.min(Sx - padX, zCfg.maxX * Sx)
       if (xLo > xHi) {
@@ -1602,7 +1612,7 @@ export default function PersimmonWaft(props) {
         xHi = midX + 0.1
       }
       let yLo = Math.max(-Sy + padY, zCfg.minY * Sy)
-      let yHi = Math.min(Sy - padY, zCfg.maxY * Sy)
+      let yHi = Math.min(Sy - topClear, zCfg.maxY * Sy)
       if (yLo > yHi) {
         const midY = (yLo + yHi) * 0.5
         yLo = midY - 0.1
@@ -1624,8 +1634,10 @@ export default function PersimmonWaft(props) {
     }
 
     const pickWander = (f, Sx, Sy, nowMs) => {
+      const c = live.current.cfg
       const ro = roamShare()
-      const isPortfolio = live.current.cfg.portfolioMode
+      const isPortfolio = c.portfolioMode
+      const isMobile = Boolean(c.mobileMode)
       const { xLo, xHi, yLo, yHi } = getBounds(f, Sx, Sy)
       const cx = (xLo + xHi) * 0.5
       const cy = (yLo + yHi) * 0.5
@@ -1635,12 +1647,12 @@ export default function PersimmonWaft(props) {
       if (T > f.moodUntil) pickMood(f, nowMs)
 
       // Occasional brief hesitation before changing direction
-      if (rnd() < 0.25 && T > f.hesitateUntil) {
+      if (rnd() < (isMobile ? 0.15 : 0.25) && T > f.hesitateUntil) {
         f.hesitateUntil = T + 0.35 + rnd() * 0.4
       }
 
-      // Rare spontaneous playful circle or brief swimming burst in open water
-      if (isPortfolio && f.mood === 'playful' && T > f.circleUntil + 4 && rnd() < 0.22) {
+      // Rare spontaneous playful circle or brief swimming burst in open water (softer on mobile)
+      if (isPortfolio && !isMobile && f.mood === 'playful' && T > f.circleUntil + 4 && rnd() < 0.22) {
         f.circleUntil = T + 2.8 + rnd() * 1.4
         f.circleX = clamp(f.x + (rnd() * 2 - 1) * f.len * 0.5, xLo + rx * 0.18, xHi - rx * 0.18)
         f.circleY = clamp(f.y + (rnd() * 2 - 1) * f.len * 0.4, yLo + ry * 0.18, yHi - ry * 0.18)
@@ -1650,7 +1662,7 @@ export default function PersimmonWaft(props) {
         f.arrived = false
         return
       }
-      if (isPortfolio && f.mood === 'playful' && T > f.burstUntil + 5 && rnd() < 0.18) {
+      if (isPortfolio && !isMobile && f.mood === 'playful' && T > f.burstUntil + 5 && rnd() < 0.18) {
         const angle = (rnd() * 2 - 1) * Math.PI
         f.wx = clamp(f.x + Math.cos(angle) * f.len * 1.6, xLo, xHi)
         f.wy = clamp(f.y + Math.sin(angle) * f.len * 1.1, yLo, yHi)
@@ -1662,26 +1674,26 @@ export default function PersimmonWaft(props) {
         return
       }
 
-      // Rare playful roll or full-screen crossing or offscreen excursion
-      const rollChance = f.mood === 'playful' ? 0.28 : 0.08
+      // Gentle subtle roll (avoid dramatic rolls on mobile)
+      const rollChance = isMobile ? 0.05 : f.mood === 'playful' ? 0.28 : 0.08
       if (isPortfolio && rnd() < rollChance && T > f.rollUntil) {
         f.rollUntil = T + 1.4 + rnd() * 0.8
-        f.rollTarget = (rnd() > 0.5 ? 1 : -1) * (0.65 + rnd() * 0.45)
+        f.rollTarget = (rnd() > 0.5 ? 1 : -1) * (isMobile ? 0.25 + rnd() * 0.2 : 0.65 + rnd() * 0.45)
       }
 
       // Occasional brief turn to face the viewer directly
-      if (isPortfolio && T > f.faceViewerCool && rnd() < 0.14) {
+      if (isPortfolio && !isMobile && T > f.faceViewerCool && rnd() < 0.14) {
         f.faceViewerUntil = T + 1.6 + rnd() * 0.9
         f.faceViewerCool = T + 12 + rnd() * 10
       }
 
       // Occasional gentle reverse swim for ~1.1s
-      if (isPortfolio && T > f.reverseUntil + 5 && rnd() < 0.12) {
+      if (isPortfolio && !isMobile && T > f.reverseUntil + 5 && rnd() < 0.12) {
         f.reverseUntil = T + 0.9 + rnd() * 0.5
       }
 
-      // Occasionally exit slightly beyond viewport edge and naturally return
-      if (isPortfolio && T > f.offscreenUntil + 12 && rnd() < 0.14) {
+      // Desktop only: occasionally exit slightly beyond viewport edge and naturally return
+      if (isPortfolio && !isMobile && T > f.offscreenUntil + 12 && rnd() < 0.14) {
         const sideOut = rnd() > 0.5 ? 1 : -1
         f.wx = sideOut * (Sx + f.len * 0.55)
         f.wy = clamp(f.y + (rnd() * 2 - 1) * Sy * 0.35, -Sy * 0.7, Sy * 0.7)
@@ -1692,14 +1704,14 @@ export default function PersimmonWaft(props) {
         return
       }
 
-      // Occasional continuous full-screen diagonal crossing
-      if (isPortfolio && rnd() < 0.16) {
+      // Occasional continuous diagonal crossing within safe visible area
+      if (isPortfolio && rnd() < (isMobile ? 0.2 : 0.16)) {
         const oppSide = f.x >= 0 ? -1 : 1
-        f.wx = oppSide * rx * (0.82 + rnd() * 0.16)
-        f.wy = (f.y >= 0 ? -1 : 1) * ry * (0.55 + rnd() * 0.35)
-        f.wz = (rnd() * 2 - 1) * 0.32
-        legPace = f.mood === 'playful' ? 1.25 : 0.9
-        f.wanderUntil = T + 6.5 + rnd() * 3.0
+        f.wx = clamp(cx + oppSide * rx * (0.7 + rnd() * 0.2), xLo, xHi)
+        f.wy = clamp(cy + (f.y >= cy ? -1 : 1) * ry * (0.55 + rnd() * 0.35), yLo, yHi)
+        f.wz = (rnd() * 2 - 1) * (isMobile ? 0.18 : 0.32)
+        legPace = isMobile ? 0.8 + rnd() * 0.25 : f.mood === 'playful' ? 1.25 : 0.9
+        f.wanderUntil = T + (isMobile ? 5.5 + rnd() * 2.5 : 6.5 + rnd() * 3.0)
         f.arrived = false
         return
       }
@@ -1715,7 +1727,21 @@ export default function PersimmonWaft(props) {
         let y = cy + (rnd() * 2 - 1) * ry
 
         // Section-aware open-space adaptation without leaving viewport awkwardly
-        if (isPortfolio) {
+        if (isPortfolio && isMobile) {
+          // On compact mobile portrait screens, favor quiet upper/lower open margins around centered text/cards
+          const upperBand = rnd() > 0.45
+          if (sec === 'home') {
+            y = upperBand
+              ? yLo + (yHi - yLo) * (0.72 + rnd() * 0.24)
+              : yLo + (yHi - yLo) * (0.04 + rnd() * 0.22)
+          } else {
+            y = upperBand
+              ? yLo + (yHi - yLo) * (0.68 + rnd() * 0.28)
+              : yLo + (yHi - yLo) * (0.04 + rnd() * 0.24)
+          }
+          x = clamp(x, xLo, xHi)
+          y = clamp(y, yLo, yHi)
+        } else if (isPortfolio) {
           if (fastScrolling || sec === 'what-i-do' || sec === 'projects') {
             if (Math.abs(x) < Sx * 0.35 && rnd() < 0.75) {
               x = (rnd() > 0.5 ? 1 : -1) * Sx * (0.45 + rnd() * 0.38)
@@ -1745,10 +1771,11 @@ export default function PersimmonWaft(props) {
           : f.mood === 'curious'
             ? 0.85 + rnd() * 0.28
             : 0.62 + rnd() * 0.26
-      const spd = clamp(num(live.current.cfg.speed, DEFAULTS.speed), 0, 10) * legPace
-      const v = (0.04 + 0.075 * spd) * f.k
-      f.wanderUntil =
-        T + 4.0 + rnd() * 4.5 + (1.4 * Math.hypot(bx - f.x, by - f.y)) / Math.max(v, 0.05)
+      const speedFactor = clamp(num(live.current.cfg.speed, DEFAULTS.speed), 0, 10) * legPace
+      const v = (0.04 + 0.075 * speedFactor) * f.k
+      f.wanderUntil = isMobile
+        ? T + 2.8 + rnd() * 2.6 + (0.9 * Math.hypot(bx - f.x, by - f.y)) / Math.max(v, 0.08)
+        : T + 4.0 + rnd() * 4.5 + (1.4 * Math.hypot(bx - f.x, by - f.y)) / Math.max(v, 0.05)
       f.arrived = false
     }
 
@@ -1757,7 +1784,20 @@ export default function PersimmonWaft(props) {
       const { xLo, xHi, yLo, yHi } = getBounds(f, Sx, Sy)
       const cx = (xLo + xHi) * 0.5
       const cy = (yLo + yHi) * 0.5
-      if (c.portfolioMode) {
+      if (c.portfolioMode && c.mobileMode) {
+        // Start visibly inside the quiet lower-right open area on mobile and fade in gently
+        f.x = clamp(xHi - f.len * 0.12, xLo, xHi)
+        f.y = clamp(yLo + (yHi - yLo) * 0.16, yLo, yHi)
+        f.z = -0.1
+        f.facing = -1
+        f.yaw = Math.PI - 0.18
+        f.pitch = 0.05
+        f.wx = clamp(xLo + (xHi - xLo) * 0.22, xLo, xHi)
+        f.wy = clamp(yLo + (yHi - yLo) * 0.2, yLo, yHi)
+        f.wz = 0.04
+        f.wanderUntil = 3.2
+        f.entranceAlpha = 0
+      } else if (c.portfolioMode) {
         // Enter smoothly from the open right edge on Hero after content loads
         const enterSide = 1
         f.x = enterSide * (Sx + f.len * 0.68)
@@ -1799,26 +1839,34 @@ export default function PersimmonWaft(props) {
 
       // Decay scroll velocity smoothly
       scrollState.vel *= Math.exp(-dt / 0.28)
-      const fastScroll = Math.abs(scrollState.vel) > 400
-      const scrollBoost = c.portfolioMode ? clamp(Math.abs(scrollState.vel) / 1400, 0, 0.55) : 0
+      const isMobile = Boolean(c.mobileMode)
+      const allowFollow = Boolean(c.follow && !isMobile)
+      const fastScroll = !isMobile && Math.abs(scrollState.vel) > 400
+      const scrollBoost = c.portfolioMode && !isMobile ? clamp(Math.abs(scrollState.vel) / 1400, 0, 0.55) : 0
 
-      // Smooth pointer following when mouse recently moved; gradually slows when cursor stops
-      const cursorMoving = pt.has && nowMs - pt.lastMoveAt < 2200
-      const followingCursor = c.follow && cursorMoving
-      const proxDist = pt.has ? Math.hypot(f.tx - f.x, f.ty - f.y) : 999
-      const proximity = pt.has && c.follow ? 1 - smooth(f.len * 0.25, f.len * 1.65, proxDist) : 0
+      // Smooth pointer following when mouse recently moved; gradually slows when cursor stops (desktop/pointer only)
+      const cursorMoving = allowFollow && pt.has && nowMs - pt.lastMoveAt < 2200
+      const followingCursor = allowFollow && cursorMoving
+      const proxDist = allowFollow && pt.has ? Math.hypot(f.tx - f.x, f.ty - f.y) : 999
+      const proximity = allowFollow && pt.has ? 1 - smooth(f.len * 0.25, f.len * 1.65, proxDist) : 0
 
       // Gradual mood pace smoothing + progressive proximity lift + relaxed drift when idle
-      const readingIdle = nowMs - Math.max(pt.lastMoveAt, scrollState.lastScrollActivity) > 4500
+      const readingIdle = !isMobile && nowMs - Math.max(pt.lastMoveAt, scrollState.lastScrollActivity) > 4500
       const moodTargetPace = followingCursor
         ? 1.18 + 0.18 * proximity
         : (f.mood === 'playful'
-            ? 1.15
+            ? isMobile
+              ? 1.16
+              : 1.15
             : f.mood === 'curious'
-              ? 0.92
+              ? isMobile
+                ? 0.98
+                : 0.92
               : readingIdle
                 ? 0.6
-                : 0.75) *
+                : isMobile
+                  ? 0.84
+                  : 0.75) *
           (1 + 0.26 * proximity)
       f.moodPace +=
         (moodTargetPace - f.moodPace) * (1 - Math.exp(-dt / (followingCursor ? 0.65 : 1.4)))
@@ -1978,7 +2026,10 @@ export default function PersimmonWaft(props) {
       f.y += f.vy * dt
       f.z += f.vz * dt
 
-      if (!offscreenActive && f.entranceAlpha > 0.85) {
+      if (isMobile) {
+        f.x = clamp(f.x, xLo, xHi)
+        f.y = clamp(f.y, yLo, yHi)
+      } else if (!offscreenActive && f.entranceAlpha > 0.85) {
         f.x = clamp(f.x, xLo - f.len * 0.12, xHi + f.len * 0.12)
         f.y = clamp(f.y, yLo - f.len * 0.1, yHi + f.len * 0.1)
       }
@@ -2010,9 +2061,10 @@ export default function PersimmonWaft(props) {
     }
 
     const placeStill = (f, sp, Sx, Sy) => {
+      const c = live.current.cfg
       const { xLo, xHi, yLo, yHi } = getBounds(f, Sx, Sy)
-      f.x = (xLo + xHi) * 0.5
-      f.y = (yLo + yHi) * 0.5
+      f.x = c.mobileMode ? clamp(xHi - f.len * 0.2, xLo, xHi) : (xLo + xHi) * 0.5
+      f.y = c.mobileMode ? clamp(yLo + (yHi - yLo) * 0.16, yLo, yHi) : (yLo + yHi) * 0.5
       f.z = 0
       f.yaw = Math.PI - sp.yawBias
       f.pitch = 0
@@ -2275,6 +2327,8 @@ export default function PersimmonWaft(props) {
     canvas.addEventListener('webglcontextlost', onLost)
     canvas.addEventListener('webglcontextrestored', onRestored)
 
+    let lastDrawAt = 0
+
     const tick = (now) => {
       raf = 0
       if (!running) return
@@ -2300,7 +2354,14 @@ export default function PersimmonWaft(props) {
         raf = requestAnimationFrame(tick)
         return
       }
-      const keep = frame(now, period * divisor)
+      const cap = num(live.current.cfg.fpsCap, 0)
+      const minInterval = cap > 0 ? 1000 / cap : 0
+      if (minInterval > 0 && lastDrawAt && now - lastDrawAt < minInterval - 2) {
+        raf = requestAnimationFrame(tick)
+        return
+      }
+      lastDrawAt = now
+      const keep = frame(now, minInterval > 0 ? minInterval : period * divisor)
       if (keep) raf = requestAnimationFrame(tick)
       else running = false
     }
@@ -2372,7 +2433,11 @@ export default function PersimmonWaft(props) {
         detectActiveSection(now)
       }
 
-      if (pt.dirty) {
+      if (!c.follow || c.mobileMode) {
+        pt.has = false
+        pt.dirty = false
+        pt.followReady = false
+      } else if (pt.dirty) {
         pt.dirty = false
         const r = root.getBoundingClientRect()
         if (r.width > 0 && r.height > 0) {
@@ -2380,7 +2445,7 @@ export default function PersimmonWaft(props) {
           pt.v = (pt.cy - r.top) / r.height
         }
       }
-      if (pt.has && toTank(pt.u, pt.v, f.z, hit)) {
+      if (c.follow && !c.mobileMode && pt.has && toTank(pt.u, pt.v, f.z, hit)) {
         const { xLo, xHi, yLo, yHi } = getBounds(f, Sx, Sy)
         if (!pt.followReady) {
           pt.followX = hit[0]
@@ -2395,13 +2460,14 @@ export default function PersimmonWaft(props) {
         f.ty = clamp(pt.followY, yLo, yHi)
       }
       if (!reduced) {
-        const nearCursor = c.follow && pt.has && Math.hypot(f.tx - f.x, f.ty - f.y) < f.len * 0.45
+        const nearCursor =
+          c.follow && !c.mobileMode && pt.has && Math.hypot(f.tx - f.x, f.ty - f.y) < f.len * 0.45
         f.nibble += ((nearCursor ? 0.35 : 0) - f.nibble) * (1 - Math.exp(-dt / 0.5))
       }
 
       if (reduced) {
         placeStill(f, sp, Sx, Sy)
-        canvas.style.opacity = '1'
+        canvas.style.opacity = c.mobileMode ? '0.78' : '1'
       } else {
         const nSub = Math.ceil(dt / STEP - 1e-6)
         const h = dt / nSub
@@ -2416,12 +2482,14 @@ export default function PersimmonWaft(props) {
         const overX = Math.max(0, Math.abs(f.x) - (Sx + f.len * 0.1))
         const overY = Math.max(0, Math.abs(f.y) - (Sy + f.len * 0.1))
         const edgeFade = 1 - clamp(Math.max(overX, overY) / (f.len * 0.65), 0, 1)
-        canvas.style.opacity = (f.entranceAlpha * edgeFade).toFixed(3)
+        const maxAlpha = c.mobileMode ? 0.78 : 1
+        canvas.style.opacity = (f.entranceAlpha * edgeFade * maxAlpha).toFixed(3)
       }
 
-      const dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1)
+      const dprCap = clamp(num(c.maxDpr, MAX_DPR), 1, MAX_DPR)
+      const dpr = Math.min(dprCap, window.devicePixelRatio || 1)
       const lenCss = Math.max(1, (f.len * S) / 2)
-      let scale = Math.min(MAX_DPR, dpr * clamp(view.shown, 1, 2)) * quality
+      let scale = Math.min(dprCap, dpr * clamp(view.shown, 1, 2)) * quality
       scale = Math.min(scale, Math.max(1, Math.floor((FISH_PX_CAP / lenCss) * 8) / 8))
       scale = Math.max(
         Math.min(1, dpr),
@@ -2696,7 +2764,8 @@ export default function PersimmonWaft(props) {
       drawn++
 
       if (!reduced) {
-        lates[lateN % lates.length] = (rawDt * 1000) / 16.7
+        const targetFrameMs = num(c.fpsCap, 0) > 0 ? Math.max(16.7, expect) : 16.7
+        lates[lateN % lates.length] = (rawDt * 1000) / targetFrameMs
         lateN++
         if (lateN > 30) {
           const med = median(lates, lateN)
