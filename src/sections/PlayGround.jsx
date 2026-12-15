@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence, useReducedMotion, useInView } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion, useInView } from 'motion/react'
 import {
   ArrowLeft,
   ArrowUpRight,

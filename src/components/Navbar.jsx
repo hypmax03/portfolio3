@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import { Sun, Moon } from 'lucide-react'
 import ScribbleLoopNav from './ScribbleLoopNav'
 

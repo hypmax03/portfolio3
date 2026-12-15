@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { motion, useInView, useReducedMotion } from 'motion/react'
 import { Mail } from 'lucide-react'
 
 const GithubIcon = ({ className = 'w-10 h-10' }) => (
@@ -45,7 +45,7 @@ const SOCIAL_TILES = [
   },
   {
     name: 'LinkedIn',
-    href: 'https://linkedin.com',
+    href: 'https://www.linkedin.com/in/manu-anand-a-3027b5305',
     icon: LinkedinIcon,
     ariaLabel: 'Open LinkedIn profile',
     baseRotate: 3,

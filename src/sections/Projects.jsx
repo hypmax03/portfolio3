@@ -1,5 +1,5 @@
 import React from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 
 import { PROJECTS_DATA, EXPENSE_MANAGER_FALLBACK } from '../data/projects'

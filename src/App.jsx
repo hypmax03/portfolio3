@@ -1,17 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './sections/Hero'
 import WhatIDo from './sections/WhatIDo'
 import Projects from './sections/Projects'
 import AboutMe from './sections/AboutMe'
-import ProjectsPage from './sections/ProjectsPage'
-import PlayGround from './sections/PlayGround'
 import Footer from './sections/Footer'
 import EyeBlinkTransition from './components/EyeBlinkTransition'
 import PixelGamingBackground from './components/PixelGamingBackground'
 import PhysicsBallEasterEgg from './components/PhysicsBallEasterEgg'
 import ExperimentalLoader from './components/ExperimentalLoader'
 import PortfolioGoldfish from './components/PortfolioGoldfish'
+
+const ProjectsPage = lazy(() => import('./sections/ProjectsPage'))
+const PlayGround = lazy(() => import('./sections/PlayGround'))
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
@@ -252,13 +253,17 @@ export default function App() {
       {/* Conditional Rendering: Main Page vs Dedicated Projects Showcase vs Dedicated Playground */}
       <div className="relative z-10">
         {currentPath === '/playground' ? (
-          <PlayGround
-            isDark={isDark}
-            onNavigate={handleNavigate}
-            onOpenContact={() => handleNavigate('#contact')}
-          />
+          <Suspense fallback={null}>
+            <PlayGround
+              isDark={isDark}
+              onNavigate={handleNavigate}
+              onOpenContact={() => handleNavigate('#contact')}
+            />
+          </Suspense>
         ) : currentPath === '/projects' ? (
-          <ProjectsPage isDark={isDark} onNavigate={handleNavigate} />
+          <Suspense fallback={null}>
+            <ProjectsPage isDark={isDark} onNavigate={handleNavigate} />
+          </Suspense>
         ) : (
           <>
             <Hero isDark={isDark} onNavigate={handleNavigate} />
