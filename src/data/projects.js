@@ -25,6 +25,13 @@ import novoxBoard from '../assets/projects/novox-board.png'
 import novoxPreferences from '../assets/projects/novox-preferences.png'
 import novoxLogin from '../assets/projects/novox-login.png'
 
+import funiroThumbnail from '../assets/projects/funiro-thumbnail.png'
+import funiroHero from '../assets/projects/funiro-hero.png'
+import funiroRange from '../assets/projects/funiro-range.png'
+import funiroRooms from '../assets/projects/funiro-rooms.png'
+import funiroProducts from '../assets/projects/funiro-products.png'
+import funiroGallery from '../assets/projects/funiro-gallery.png'
+
 import worldforgeAi from '../assets/projects/worldforge-ai.jpg'
 
 export const EXPENSE_MANAGER_FALLBACK = expenseManager
@@ -161,7 +168,7 @@ export const PROJECTS_DATA = [
     ],
     github: 'https://github.com/hypmax03/novox_frontend',
     githubBackend: 'https://github.com/hypmax03/novox_backend',
-    live: null,
+    live: 'https://novoxfrontend.vercel.app/',
     liveBackend: 'https://novox-backend.onrender.com',
     featuredMetrics: 'Role-Based Access · dnd-kit Kanban · Socket.IO Real-Time',
     highlights: [
@@ -173,6 +180,44 @@ export const PROJECTS_DATA = [
   },
   {
     number: '05',
+    id: 'funiro',
+    title: 'Funiro',
+    tagline: 'Frontend Furniture E-commerce Website',
+    category: 'frontend',
+    categoryLabel: 'Frontend Furniture E-commerce Website',
+    status: 'Frontend Application',
+    accent: '#D4A373',
+    secondaryAccent: '#FFFFFF',
+    description:
+      'A responsive furniture shopping experience with product discovery, category filtering, interactive cart, wishlist and room inspiration.',
+    technologies: ['HTML5', 'CSS3', 'Vanilla JavaScript', 'Bootstrap Icons'],
+    image: funiroThumbnail,
+    images: [
+      { src: funiroThumbnail, label: 'Overview Showcase' },
+      { src: funiroHero, label: 'Hero' },
+      { src: funiroRange, label: 'Browse The Range' },
+      { src: funiroProducts, label: 'Our Products' },
+      { src: funiroRooms, label: 'Room Inspiration' },
+      { src: funiroGallery, label: 'Setup Gallery' },
+    ],
+    github: 'https://github.com/hypmax03/Furniture-project',
+    live: 'https://funirofurnitures.vercel.app/',
+  },
+  {
+    number: '06',
+    id: 'codyai',
+    title: 'CodyAI',
+    status: 'IN DEVELOPMENT',
+    inProgress: true,
+    description: null,
+    technologies: [],
+    image: null,
+    images: [],
+    github: null,
+    live: null,
+  },
+  {
+    number: '07',
     id: 'worldforge-ai',
     title: 'WorldForge AI',
     tagline: 'Generative Worldbuilding Studio',

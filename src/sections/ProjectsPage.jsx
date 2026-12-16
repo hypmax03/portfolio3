@@ -19,7 +19,7 @@ function ProjectsPageCard({ project, shouldReduceMotion = false, delay = 0 }) {
       ? project.images[0].src
       : project.image
 
-  const previewImg = (
+  const previewImg = previewSrc ? (
     <img
       src={previewSrc}
       alt={`Preview of ${project.title}`}
@@ -32,6 +32,12 @@ function ProjectsPageCard({ project, shouldReduceMotion = false, delay = 0 }) {
         project.id === 'adukkala' ? 'object-center' : 'object-top'
       }`}
     />
+  ) : (
+    <div className="w-full h-full flex items-center justify-center bg-[var(--surface-card)]">
+      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted-soft)]">
+        {project.status || 'IN DEVELOPMENT'}
+      </span>
+    </div>
   )
 
   return (
@@ -48,7 +54,7 @@ function ProjectsPageCard({ project, shouldReduceMotion = false, delay = 0 }) {
       <div>
         {/* Static Project Screenshot */}
         <div className="relative w-full aspect-video rounded-md overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-card-pure)]">
-          {project.live ? (
+          {project.live && !project.inProgress ? (
             <a
               href={project.live}
               target="_blank"
@@ -69,9 +75,11 @@ function ProjectsPageCard({ project, shouldReduceMotion = false, delay = 0 }) {
         </h2>
 
         {/* Short Natural Description */}
-        <p className="mt-2 font-sans text-xs sm:text-sm font-normal text-[var(--text-secondary)] leading-relaxed">
-          {project.description}
-        </p>
+        {project.description && (
+          <p className="mt-2 font-sans text-xs sm:text-sm font-normal text-[var(--text-secondary)] leading-relaxed">
+            {project.description}
+          </p>
+        )}
 
         {/* Existing Technology Stack */}
         {Array.isArray(project.technologies) && project.technologies.length > 0 && (
@@ -90,7 +98,11 @@ function ProjectsPageCard({ project, shouldReduceMotion = false, delay = 0 }) {
 
       {/* Minimal Links */}
       <div className="mt-5 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-4 text-xs font-medium font-sans">
-        {project.live && (
+        {project.inProgress ? (
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted-soft)]">
+            {project.status || 'IN DEVELOPMENT'}
+          </span>
+        ) : project.live ? (
           <a
             href={project.live}
             target="_blank"
@@ -100,7 +112,7 @@ function ProjectsPageCard({ project, shouldReduceMotion = false, delay = 0 }) {
             <span>Live Demo</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
-        )}
+        ) : null}
 
         {project.github && (
           <a
@@ -138,7 +150,9 @@ export default function ProjectsPage() {
       project.id === 'elora-atelier' ||
       project.id === 'adukkala' ||
       project.id === 'expense-flow' ||
-      project.id === 'novox'
+      project.id === 'novox' ||
+      project.id === 'funiro' ||
+      project.id === 'codyai'
   )
 
   useEffect(() => {
