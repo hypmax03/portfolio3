@@ -5,6 +5,15 @@ import eloraLookbook from '../assets/projects/elora-lookbook.jpg'
 import eloraCart from '../assets/projects/elora-cart.png'
 import eloraReceipt from '../assets/projects/elora-receipt.png'
 
+import adukkalaThumbnail from '../assets/projects/adukkala-thumbnail.jpg'
+import adukkalaMenu from '../assets/projects/adukkala-menu.jpg'
+import adukkalaOrder from '../assets/projects/adukkala-order.jpg'
+import adukkalaStation from '../assets/projects/adukkala-station.png'
+import adukkalaPos from '../assets/projects/adukkala-pos.jpg'
+import adukkalaMobileMenu from '../assets/projects/adukkala-mobile-menu.png'
+import adukkalaMobileCheckout from '../assets/projects/adukkala-mobile-checkout.png'
+import adukkalaMobileAuth from '../assets/projects/adukkala-mobile-auth.png'
+
 import expenseLanding from '../assets/projects/expense-landing.png'
 import expenseDashboard from '../assets/projects/expense-dashboard.png'
 import expenseAdd from '../assets/projects/expense-add.png'
@@ -28,7 +37,7 @@ export const PROJECTS_DATA = [
     secondaryAccent: '#FF5C9A',
     description:
       'A full-stack high-fashion editorial marketplace featuring role-based product curation, Cloudinary media processing, persistent Redux cart management, simulated POS thermal receipt generation, and a scrapbook-inspired editorial UI.',
-    technologies: ['React 19', 'Redux Toolkit', 'Node.js', 'Express 5', 'MongoDB', 'Tailwind CSS', 'Cloudinary', 'JWT Auth'],
+    technologies: ['React 19', 'Redux Toolkit', 'Node.js', 'Express 5', 'MongoDB', 'Tailwind CSS', 'Cloudinary', 'JWT Auth', 'Razorpay'],
     image: eloraAtelier,
     images: [
       { src: eloraHero, label: 'Editorial' },
@@ -50,6 +59,40 @@ export const PROJECTS_DATA = [
   },
   {
     number: '02',
+    id: 'adukkala',
+    title: 'ADUKKALA',
+    tagline: 'Full-Stack Restaurant Ordering & Operations Platform',
+    category: 'fullstack',
+    categoryLabel: 'Full-Stack Restaurant Ordering & Operations Platform',
+    status: 'Live Production',
+    accent: '#C7F36B',
+    secondaryAccent: '#F59E0B',
+    description:
+      'A full-stack restaurant platform built to bring dine-in ordering and restaurant operations into one connected experience. Customers can browse menus, order through table QR codes and track orders, while staff and administrators manage restaurant operations through dedicated dashboards.',
+    technologies: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'Socket.IO'],
+    image: adukkalaThumbnail,
+    images: [
+      { src: adukkalaThumbnail, label: 'Overview' },
+      { src: adukkalaMenu, label: 'Menu' },
+      { src: adukkalaOrder, label: 'Table Order' },
+      { src: adukkalaStation, label: 'Service Station' },
+      { src: adukkalaPos, label: 'POS Dashboard' },
+      { src: adukkalaMobileMenu, label: 'Mobile Menu' },
+      { src: adukkalaMobileCheckout, label: 'Mobile Checkout' },
+      { src: adukkalaMobileAuth, label: 'Account Portal' },
+    ],
+    github: 'https://github.com/hypmax03/tably',
+    live: 'https://adukkala.vercel.app/',
+    featuredMetrics: 'QR Table Ordering · Real-Time Socket.IO · POS & Razorpay',
+    highlights: [
+      'QR-based table ordering with digital menu browsing and food ratings',
+      'Cart, checkout, and real-time order tracking powered by Socket.IO',
+      'Role-based staff, manager, and admin dashboards for live operations',
+      'Restaurant POS, settlement management, and Razorpay payment integration',
+    ],
+  },
+  {
+    number: '03',
     id: 'expense-flow',
     title: 'Expense Flow',
     tagline: 'Personal Finance & Budget Intelligence',
@@ -78,7 +121,7 @@ export const PROJECTS_DATA = [
     ],
   },
   {
-    number: '03',
+    number: '04',
     id: 'worldforge-ai',
     title: 'WorldForge AI',
     tagline: 'Generative Worldbuilding Studio',

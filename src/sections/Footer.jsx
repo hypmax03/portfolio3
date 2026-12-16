@@ -146,9 +146,7 @@ export default function Footer() {
           {/* Slightly Rotated Monochrome Notebook Card */}
           <div className="w-full rounded-[20px] sm:rounded-[24px] bg-[var(--surface-card)] border border-[var(--border-subtle)] px-5 pt-6 pb-20 sm:px-10 sm:pt-9 sm:pb-24 -rotate-[0.75deg] sm:-rotate-[1.75deg] transition-colors duration-300">
             <div className="pb-4 border-b border-[var(--border-subtle)]">
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-secondary)] block">
-                A NOTE FROM MANUANAND
-              </span>
+          
             </div>
 
             <div className="divide-y divide-[var(--border-subtle)]">

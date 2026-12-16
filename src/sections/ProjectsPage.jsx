@@ -28,7 +28,9 @@ function ProjectsPageCard({ project, shouldReduceMotion = false, delay = 0 }) {
           e.currentTarget.src = EXPENSE_MANAGER_FALLBACK
         }
       }}
-      className="w-full h-full object-cover object-top"
+      className={`w-full h-full object-cover ${
+        project.id === 'adukkala' ? 'object-center' : 'object-top'
+      }`}
     />
   )
 
@@ -120,7 +122,10 @@ export default function ProjectsPage() {
   const shouldReduceMotion = useReducedMotion()
 
   const displayedProjects = PROJECTS_DATA.filter(
-    (project) => project.id === 'elora-atelier' || project.id === 'expense-flow'
+    (project) =>
+      project.id === 'elora-atelier' ||
+      project.id === 'adukkala' ||
+      project.id === 'expense-flow'
   )
 
   useEffect(() => {

@@ -17,6 +17,8 @@ const GithubIcon = ({ className = 'w-3.5 h-3.5' }) => (
 const LANDING_SUMMARIES = {
   'elora-atelier':
     'Curated high-fashion e-commerce marketplace with role-based catalog curation and persistent shopping bag.',
+  adukkala:
+    'Full-stack restaurant platform with QR table ordering, real-time Socket.IO tracking, POS operations, and Razorpay payments.',
   'expense-flow':
     'Expense management application with category analytics and real-time transaction sync.',
   'worldforge-ai':
@@ -39,7 +41,9 @@ function LandingProjectCard({ project, shouldReduceMotion = false, delay = 0 }) 
           e.currentTarget.src = EXPENSE_MANAGER_FALLBACK
         }
       }}
-      className="w-full h-full object-cover object-top"
+      className={`w-full h-full object-cover ${
+        project.id === 'adukkala' ? 'object-center' : 'object-top'
+      }`}
     />
   )
 
@@ -114,7 +118,7 @@ function LandingProjectCard({ project, shouldReduceMotion = false, delay = 0 }) 
 export default function Projects({ onNavigate }) {
   const shouldReduceMotion = useReducedMotion()
   const visibleProjects = PROJECTS_DATA.filter(
-    (project) => project.id === 'elora-atelier' || project.id === 'expense-flow'
+    (project) => project.id === 'elora-atelier' || project.id === 'adukkala'
   )
 
   return (
