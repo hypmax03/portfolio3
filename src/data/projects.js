@@ -19,6 +19,12 @@ import expenseDashboard from '../assets/projects/expense-dashboard.png'
 import expenseAdd from '../assets/projects/expense-add.png'
 import expenseManager from '../assets/projects/expense-manager.jpg'
 
+import novoxThumbnail from '../assets/projects/novox-thumbnail.jpg'
+import novoxOverview from '../assets/projects/novox-overview.png'
+import novoxBoard from '../assets/projects/novox-board.png'
+import novoxPreferences from '../assets/projects/novox-preferences.png'
+import novoxLogin from '../assets/projects/novox-login.png'
+
 import worldforgeAi from '../assets/projects/worldforge-ai.jpg'
 
 export const EXPENSE_MANAGER_FALLBACK = expenseManager
@@ -122,6 +128,51 @@ export const PROJECTS_DATA = [
   },
   {
     number: '04',
+    id: 'novox',
+    title: 'NOVOX',
+    tagline: 'Full-Stack Multi-Role Task Management System',
+    category: 'fullstack',
+    categoryLabel: 'Full-Stack Multi-Role Task Management System',
+    status: 'Full-Stack Application',
+    accent: '#F59E0B',
+    secondaryAccent: '#FFFFFF',
+    description:
+      'A full-stack task management platform designed to organize team workflows through role-based access, task assignment, progress tracking and collaborative dashboards.',
+    technologies: [
+      'React 19',
+      'Vite',
+      'Tailwind CSS v4',
+      'Node.js',
+      'Express 5',
+      'MongoDB',
+      'Mongoose',
+      'JWT',
+      'Socket.IO',
+      'Axios',
+      'dnd-kit',
+    ],
+    image: novoxThumbnail,
+    images: [
+      { src: novoxThumbnail, label: 'Overview Showcase' },
+      { src: novoxOverview, label: 'Dashboard' },
+      { src: novoxBoard, label: 'Kanban Board' },
+      { src: novoxPreferences, label: 'Preferences' },
+      { src: novoxLogin, label: 'Login' },
+    ],
+    github: 'https://github.com/hypmax03/novox_frontend',
+    githubBackend: 'https://github.com/hypmax03/novox_backend',
+    live: null,
+    liveBackend: 'https://novox-backend.onrender.com',
+    featuredMetrics: 'Role-Based Access · dnd-kit Kanban · Socket.IO Real-Time',
+    highlights: [
+      'Role-based Admin, Manager, and User access with JWT authentication and protected routes',
+      'Drag-and-drop Kanban board with task status, priority, deadline tracking, search, filters, and pagination',
+      'Dedicated role-based dashboards with activity and notification interfaces',
+      'Real-time updates via Socket.IO client and responsive light and dark interface themes',
+    ],
+  },
+  {
+    number: '05',
     id: 'worldforge-ai',
     title: 'WorldForge AI',
     tagline: 'Generative Worldbuilding Studio',

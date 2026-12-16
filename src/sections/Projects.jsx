@@ -21,6 +21,8 @@ const LANDING_SUMMARIES = {
     'Full-stack restaurant platform with QR table ordering, real-time Socket.IO tracking, POS operations, and Razorpay payments.',
   'expense-flow':
     'Expense management application with category analytics and real-time transaction sync.',
+  novox:
+    'Multi-role task management platform with drag-and-drop Kanban board, real-time updates, and role-based dashboards.',
   'worldforge-ai':
     'AI-powered worldbuilding studio for procedural continent maps and interconnected lore.',
 }
@@ -61,7 +63,7 @@ function LandingProjectCard({ project, shouldReduceMotion = false, delay = 0 }) 
     >
       <div>
         <div className="relative w-full aspect-video rounded-md overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-card-pure)]">
-          {project.inProgress ? (
+          {project.inProgress || !project.live ? (
             <div className="w-full h-full">{previewImg}</div>
           ) : (
             <a
@@ -89,7 +91,7 @@ function LandingProjectCard({ project, shouldReduceMotion = false, delay = 0 }) 
           <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted-soft)]">
             In Progress
           </span>
-        ) : (
+        ) : project.live ? (
           <a
             href={project.live}
             target="_blank"
@@ -99,7 +101,7 @@ function LandingProjectCard({ project, shouldReduceMotion = false, delay = 0 }) 
             <span>Live Demo</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
-        )}
+        ) : null}
 
         <a
           href={project.github}
@@ -118,7 +120,11 @@ function LandingProjectCard({ project, shouldReduceMotion = false, delay = 0 }) 
 export default function Projects({ onNavigate }) {
   const shouldReduceMotion = useReducedMotion()
   const visibleProjects = PROJECTS_DATA.filter(
-    (project) => project.id === 'elora-atelier' || project.id === 'adukkala'
+    (project) =>
+      project.id === 'elora-atelier' ||
+      project.id === 'adukkala' ||
+      project.id === 'expense-flow' ||
+      project.id === 'novox'
   )
 
   return (

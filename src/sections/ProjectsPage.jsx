@@ -113,6 +113,18 @@ function ProjectsPageCard({ project, shouldReduceMotion = false, delay = 0 }) {
             <span>GitHub</span>
           </a>
         )}
+
+        {project.id === 'novox' && project.githubBackend && (
+          <a
+            href={project.githubBackend}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 focus-visible:!outline focus-visible:!outline-1 focus-visible:!outline-[var(--text-primary)] focus-visible:outline-offset-4"
+          >
+            <GithubIcon className="w-3.5 h-3.5" />
+            <span>Backend</span>
+          </a>
+        )}
       </div>
     </motion.article>
   )
@@ -125,7 +137,8 @@ export default function ProjectsPage() {
     (project) =>
       project.id === 'elora-atelier' ||
       project.id === 'adukkala' ||
-      project.id === 'expense-flow'
+      project.id === 'expense-flow' ||
+      project.id === 'novox'
   )
 
   useEffect(() => {
